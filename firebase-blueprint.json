@@ -1,0 +1,639 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile and workspace preferences stored per Google user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified Google account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown in header and profile menu."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Google profile avatar URL."
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "enum": ["java", "python"],
+          "description": "Preferred synchronized code language."
+        },
+        "defaultSpeed": {
+          "type": "number",
+          "description": "Default animation playback multiplier (0.25 to 3)."
+        },
+        "showGrid": {
+          "type": "boolean",
+          "description": "Whether the 3D spatial reference grid is visible."
+        },
+        "showReflections": {
+          "type": "boolean",
+          "description": "Whether studio PBR reflections are enabled."
+        },
+        "autoPlayOnRun": {
+          "type": "boolean",
+          "description": "Whether operations auto-play steps immediately."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile or preference update."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest verified Google sign-in."
+        },
+        "loginCount": {
+          "type": "integer",
+          "description": "Cumulative verified login count for this user."
+        },
+        "lastActiveModule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Most recent workspace module opened by the user."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "defaultLanguage",
+        "defaultSpeed",
+        "showGrid",
+        "showReflections",
+        "autoPlayOnRun",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "Cloud-synced learning metrics, Notes progress, and Placement MCQ progress for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "operationsRun": {
+          "type": "integer",
+          "description": "Total visualizer operations executed."
+        },
+        "modulesExplored": {
+          "type": "array",
+          "description": "Bounded list of explored visualizer module IDs (max 12)."
+        },
+        "quizzesAnswered": {
+          "type": "integer",
+          "description": "Total quiz answers submitted."
+        },
+        "quizzesCorrect": {
+          "type": "integer",
+          "description": "Total correct quiz answers."
+        },
+        "completedNoteIds": {
+          "type": "array",
+          "description": "Completed DSA Learning Note topic IDs (max 32)."
+        },
+        "bookmarkedNoteIds": {
+          "type": "array",
+          "description": "Bookmarked DSA Learning Note topic IDs (max 32)."
+        },
+        "noteMcqScores": {
+          "type": "object",
+          "description": "Per-note mini-quiz score summary map."
+        },
+        "mcqCompletedIds": {
+          "type": "array",
+          "description": "Solved placement MCQ IDs (max 1600)."
+        },
+        "mcqWrongIds": {
+          "type": "array",
+          "description": "Queued wrong placement MCQ IDs (max 1600)."
+        },
+        "mcqBookmarkedIds": {
+          "type": "array",
+          "description": "Bookmarked placement MCQ IDs (max 1600)."
+        },
+        "mcqTopicStats": {
+          "type": "object",
+          "description": "Per-topic attempted and correct counts."
+        },
+        "dailyCompletedDates": {
+          "type": "array",
+          "description": "Completed Daily 20 YYYY-MM-DD date strings (max 730)."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current Daily 20 streak in days."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Longest Daily 20 streak in days."
+        },
+        "solvedProblemIds": {
+          "type": "array",
+          "description": "Solved coding problem IDs (max 250)."
+        },
+        "bookmarkedProblemIds": {
+          "type": "array",
+          "description": "Bookmarked coding problem IDs (max 250)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest progress sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "operationsRun",
+        "modulesExplored",
+        "quizzesAnswered",
+        "quizzesCorrect",
+        "completedNoteIds",
+        "bookmarkedNoteIds",
+        "noteMcqScores",
+        "mcqCompletedIds",
+        "mcqWrongIds",
+        "mcqBookmarkedIds",
+        "mcqTopicStats",
+        "dailyCompletedDates",
+        "currentStreak",
+        "longestStreak",
+        "solvedProblemIds",
+        "bookmarkedProblemIds",
+        "updatedAt"
+      ]
+    },
+    "JavaCourseProgress": {
+      "title": "JavaCourseProgress",
+      "description": "Cloud-synced Java Full Course progress stored at /users/{userId}/progress/java.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "completedModuleIds": {
+          "type": "array",
+          "description": "Completed Java course module IDs (max 25)."
+        },
+        "bookmarkedModuleIds": {
+          "type": "array",
+          "description": "Bookmarked Java course module IDs (max 25)."
+        },
+        "recentModuleIds": {
+          "type": "array",
+          "description": "Recently opened Java module IDs (max 25)."
+        },
+        "solvedProblemIds": {
+          "type": "array",
+          "description": "Solved Java coding practice problem IDs (max 1200)."
+        },
+        "mcqCompletedIds": {
+          "type": "array",
+          "description": "Solved Java course MCQ IDs (max 2500)."
+        },
+        "mcqWrongIds": {
+          "type": "array",
+          "description": "Queued wrong Java course MCQ IDs (max 2500)."
+        },
+        "mcqModuleStats": {
+          "type": "object",
+          "description": "Per-module attempted and correct Java MCQ counts (max 30)."
+        },
+        "quizTotalAnswered": {
+          "type": "integer",
+          "description": "Total Java MCQ answers submitted."
+        },
+        "quizTotalCorrect": {
+          "type": "integer",
+          "description": "Total Java MCQ answers answered correctly."
+        },
+        "dailyGoalMinutes": {
+          "type": "integer",
+          "description": "Daily study goal in minutes (5 to 600)."
+        },
+        "dailyStudyDates": {
+          "type": "array",
+          "description": "ISO YYYY-MM-DD study activity dates (max 730)."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current consecutive Java study streak in days."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Longest Java study streak in days."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest Java course progress sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "completedModuleIds",
+        "bookmarkedModuleIds",
+        "recentModuleIds",
+        "solvedProblemIds",
+        "mcqCompletedIds",
+        "mcqWrongIds",
+        "mcqModuleStats",
+        "quizTotalAnswered",
+        "quizTotalCorrect",
+        "dailyGoalMinutes",
+        "dailyStudyDates",
+        "currentStreak",
+        "longestStreak",
+        "updatedAt"
+      ]
+    },
+    "PythonCourseProgress": {
+      "title": "PythonCourseProgress",
+      "description": "Cloud-synced Python Full Course progress stored at /users/{userId}/progress/python.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "completedModuleIds": {
+          "type": "array",
+          "description": "Completed Python course module IDs (max 30)."
+        },
+        "bookmarkedModuleIds": {
+          "type": "array",
+          "description": "Bookmarked Python course module IDs (max 30)."
+        },
+        "recentModuleIds": {
+          "type": "array",
+          "description": "Recently opened Python module IDs (max 30)."
+        },
+        "solvedProblemIds": {
+          "type": "array",
+          "description": "Solved Python coding practice problem IDs (max 1500)."
+        },
+        "mcqCompletedIds": {
+          "type": "array",
+          "description": "Solved Python course MCQ IDs (max 3200)."
+        },
+        "mcqWrongIds": {
+          "type": "array",
+          "description": "Queued wrong Python course MCQ IDs (max 3200)."
+        },
+        "mcqModuleStats": {
+          "type": "object",
+          "description": "Per-module attempted and correct Python MCQ counts (max 32)."
+        },
+        "quizTotalAnswered": {
+          "type": "integer",
+          "description": "Total Python MCQ answers submitted."
+        },
+        "quizTotalCorrect": {
+          "type": "integer",
+          "description": "Total Python MCQ answers answered correctly."
+        },
+        "dailyGoalMinutes": {
+          "type": "integer",
+          "description": "Daily study goal in minutes (5 to 600)."
+        },
+        "dailyStudyDates": {
+          "type": "array",
+          "description": "ISO YYYY-MM-DD Python study activity dates (max 730)."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current consecutive Python study streak in days."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Longest Python study streak in days."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest Python course progress sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "completedModuleIds",
+        "bookmarkedModuleIds",
+        "recentModuleIds",
+        "solvedProblemIds",
+        "mcqCompletedIds",
+        "mcqWrongIds",
+        "mcqModuleStats",
+        "quizTotalAnswered",
+        "quizTotalCorrect",
+        "dailyGoalMinutes",
+        "dailyStudyDates",
+        "currentStreak",
+        "longestStreak",
+        "updatedAt"
+      ]
+    },
+    "McqMockResultRecord": {
+      "title": "McqMockResultRecord",
+      "description": "Completed Placement MCQ mock test result stored per attempt under the user's subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "mockId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique mock attempt identifier."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "Completion epoch timestamp in milliseconds."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "topic",
+            "easy",
+            "medium",
+            "hard",
+            "company",
+            "full_mock",
+            "daily_20",
+            "wrong_answers",
+            "bookmarked"
+          ],
+          "description": "Practice mode identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Human-readable mock session title."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total questions in this mock attempt."
+        },
+        "attempted": {
+          "type": "integer",
+          "description": "Questions answered."
+        },
+        "correct": {
+          "type": "integer",
+          "description": "Correct answers."
+        },
+        "incorrect": {
+          "type": "integer",
+          "description": "Incorrect answers."
+        },
+        "unattempted": {
+          "type": "integer",
+          "description": "Unattempted questions."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Earned numeric score."
+        },
+        "accuracyPct": {
+          "type": "integer",
+          "description": "Rounded accuracy percentage (0-100)."
+        },
+        "timeTakenSec": {
+          "type": "integer",
+          "description": "Elapsed duration in seconds."
+        },
+        "topicBreakdown": {
+          "type": "array",
+          "description": "Per-topic breakdown summary objects (max 16)."
+        },
+        "difficultyBreakdown": {
+          "type": "array",
+          "description": "Easy/Medium/Hard breakdown objects (max 3)."
+        },
+        "questionIds": {
+          "type": "array",
+          "description": "Question IDs in this mock (max 100)."
+        },
+        "selectedAnswers": {
+          "type": "object",
+          "description": "Map from question ID to chosen option index."
+        },
+        "markedForReviewIds": {
+          "type": "array",
+          "description": "Question IDs flagged for review (max 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "mockId",
+        "timestamp",
+        "mode",
+        "title",
+        "totalQuestions",
+        "attempted",
+        "correct",
+        "incorrect",
+        "unattempted",
+        "score",
+        "accuracyPct",
+        "timeTakenSec",
+        "topicBreakdown",
+        "difficultyBreakdown",
+        "questionIds",
+        "selectedAnswers",
+        "markedForReviewIds",
+        "createdAt"
+      ]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Role-based access grant authorizing a verified user UID to access the Admin dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target admin Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Target admin email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the granted administrator."
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created this grant."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "displayName", "grantedBy", "grantedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only user session and learning event log visible to the user and verified admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified actor email address."
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Actor display name."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "login",
+            "logout",
+            "module_visit",
+            "visualizer_op",
+            "note_completed",
+            "dsa_mcq_mock",
+            "problem_solved",
+            "java_module_completed",
+            "java_problem_solved",
+            "java_mcq_quiz",
+            "python_module_completed",
+            "python_problem_solved",
+            "python_mcq_quiz",
+            "settings_updated"
+          ],
+          "description": "Category of tracked user activity."
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Module identifier associated with the activity."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Concise human-readable description of the user action."
+        },
+        "metadata": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional context metric such as quiz score or problem title."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the activity log."
+        }
+      },
+      "required": [
+        "ownerId",
+        "userEmail",
+        "userName",
+        "eventType",
+        "module",
+        "summary",
+        "metadata",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile, Google identity metadata, and persisted workspace settings."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/LearningProgress" },
+      "description": "Private user learning progress ('main' for DSA visualizer/notes/MCQ/coding problems, 'java' for JavaCourseProgress, and 'python' for PythonCourseProgress)."
+    },
+    "/users/{userId}/mockResults/{mockId}": {
+      "schema": { "$ref": "#/entities/McqMockResultRecord" },
+      "description": "Private completed Placement MCQ mock exam results owned by userId."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Admin role grants readable by the grantee or verified admins, writable only by verified admins."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only user login and learning activity logs readable by owner or verified admins."
+    }
+  }
+}

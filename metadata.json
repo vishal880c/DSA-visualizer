@@ -1,0 +1,6 @@
+{
+  "name": "DSA Visualizer",
+  "description": "Interactive 3D Data Structures and Algorithms visualizer with synchronized Java/Python code execution, step-by-step playback, and Gemini-powered AI explanations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

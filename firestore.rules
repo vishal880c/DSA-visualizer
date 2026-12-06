@@ -1,0 +1,382 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sah474142@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL',
+          'defaultLanguage', 'defaultSpeed', 'showGrid',
+          'showReflections', 'autoPlayOnRun', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL',
+          'defaultLanguage', 'defaultSpeed', 'showGrid',
+          'showReflections', 'autoPlayOnRun', 'createdAt', 'updatedAt',
+          'lastLoginAt', 'loginCount', 'lastActiveModule'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (request.auth.token.email == null || data.email == request.auth.token.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.defaultLanguage in ['java', 'python']
+        && (data.defaultSpeed is int || data.defaultSpeed is float)
+        && data.defaultSpeed >= 0.25 && data.defaultSpeed <= 3.0
+        && data.showGrid is bool
+        && data.showReflections is bool
+        && data.autoPlayOnRun is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp)
+        && (!('loginCount' in data) || (data.loginCount is int && data.loginCount >= 1 && data.loginCount <= 1000000))
+        && (!('lastActiveModule' in data) || (data.lastActiveModule is string && data.lastActiveModule.size() >= 1 && data.lastActiveModule.size() <= 64));
+    }
+
+    function isValidLearningProgress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'operationsRun', 'modulesExplored', 'quizzesAnswered', 'quizzesCorrect',
+          'completedNoteIds', 'bookmarkedNoteIds', 'noteMcqScores',
+          'mcqCompletedIds', 'mcqWrongIds', 'mcqBookmarkedIds', 'mcqTopicStats',
+          'dailyCompletedDates', 'currentStreak', 'longestStreak',
+          'solvedProblemIds', 'bookmarkedProblemIds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'operationsRun', 'modulesExplored', 'quizzesAnswered', 'quizzesCorrect',
+          'completedNoteIds', 'bookmarkedNoteIds', 'noteMcqScores',
+          'mcqCompletedIds', 'mcqWrongIds', 'mcqBookmarkedIds', 'mcqTopicStats',
+          'dailyCompletedDates', 'currentStreak', 'longestStreak',
+          'solvedProblemIds', 'bookmarkedProblemIds', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.operationsRun is int && data.operationsRun >= 0 && data.operationsRun <= 1000000
+        && isBoundedStringArray(data.modulesExplored, 12)
+        && data.quizzesAnswered is int && data.quizzesAnswered >= 0 && data.quizzesAnswered <= 1000000
+        && data.quizzesCorrect is int && data.quizzesCorrect >= 0 && data.quizzesCorrect <= data.quizzesAnswered
+        && isBoundedStringArray(data.completedNoteIds, 32)
+        && isBoundedStringArray(data.bookmarkedNoteIds, 32)
+        && data.noteMcqScores is map && data.noteMcqScores.size() <= 32
+        && isBoundedStringArray(data.mcqCompletedIds, 1600)
+        && isBoundedStringArray(data.mcqWrongIds, 1600)
+        && isBoundedStringArray(data.mcqBookmarkedIds, 1600)
+        && data.mcqTopicStats is map && data.mcqTopicStats.size() <= 20
+        && isBoundedStringArray(data.dailyCompletedDates, 730)
+        && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000
+        && data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000
+        && isBoundedStringArray(data.solvedProblemIds, 250)
+        && isBoundedStringArray(data.bookmarkedProblemIds, 250)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJavaCourseProgress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+          'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+          'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+          'currentStreak', 'longestStreak', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+          'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+          'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+          'currentStreak', 'longestStreak', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isBoundedStringArray(data.completedModuleIds, 25)
+        && isBoundedStringArray(data.bookmarkedModuleIds, 25)
+        && isBoundedStringArray(data.recentModuleIds, 25)
+        && isBoundedStringArray(data.solvedProblemIds, 1200)
+        && isBoundedStringArray(data.mcqCompletedIds, 2500)
+        && isBoundedStringArray(data.mcqWrongIds, 2500)
+        && data.mcqModuleStats is map && data.mcqModuleStats.size() <= 30
+        && data.quizTotalAnswered is int && data.quizTotalAnswered >= 0 && data.quizTotalAnswered <= 1000000
+        && data.quizTotalCorrect is int && data.quizTotalCorrect >= 0 && data.quizTotalCorrect <= data.quizTotalAnswered
+        && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 600
+        && isBoundedStringArray(data.dailyStudyDates, 730)
+        && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000
+        && data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPythonCourseProgress(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+          'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+          'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+          'currentStreak', 'longestStreak', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+          'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+          'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+          'currentStreak', 'longestStreak', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isBoundedStringArray(data.completedModuleIds, 30)
+        && isBoundedStringArray(data.bookmarkedModuleIds, 30)
+        && isBoundedStringArray(data.recentModuleIds, 30)
+        && isBoundedStringArray(data.solvedProblemIds, 1500)
+        && isBoundedStringArray(data.mcqCompletedIds, 3200)
+        && isBoundedStringArray(data.mcqWrongIds, 3200)
+        && data.mcqModuleStats is map && data.mcqModuleStats.size() <= 32
+        && data.quizTotalAnswered is int && data.quizTotalAnswered >= 0 && data.quizTotalAnswered <= 1000000
+        && data.quizTotalCorrect is int && data.quizTotalCorrect >= 0 && data.quizTotalCorrect <= data.quizTotalAnswered
+        && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 600
+        && isBoundedStringArray(data.dailyStudyDates, 730)
+        && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000
+        && data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMcqMockResult(data, userId, mockId) {
+      return data.keys().hasAll([
+          'ownerId', 'mockId', 'timestamp', 'mode', 'title',
+          'totalQuestions', 'attempted', 'correct', 'incorrect', 'unattempted',
+          'score', 'accuracyPct', 'timeTakenSec',
+          'topicBreakdown', 'difficultyBreakdown',
+          'questionIds', 'selectedAnswers', 'markedForReviewIds', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'mockId', 'timestamp', 'mode', 'title',
+          'totalQuestions', 'attempted', 'correct', 'incorrect', 'unattempted',
+          'score', 'accuracyPct', 'timeTakenSec',
+          'topicBreakdown', 'difficultyBreakdown',
+          'questionIds', 'selectedAnswers', 'markedForReviewIds', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.mockId is string && data.mockId == mockId && isValidId(data.mockId)
+        && data.timestamp is int && data.timestamp > 0
+        && data.mode in ['topic', 'easy', 'medium', 'hard', 'company', 'full_mock', 'daily_20', 'wrong_answers', 'bookmarked']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200
+        && data.attempted is int && data.attempted >= 0 && data.attempted <= data.totalQuestions
+        && data.correct is int && data.correct >= 0 && data.correct <= data.attempted
+        && data.incorrect is int && data.incorrect >= 0 && data.incorrect <= data.attempted
+        && data.unattempted is int && data.unattempted >= 0 && data.unattempted <= data.totalQuestions
+        && data.score is int && data.score >= 0 && data.score <= data.totalQuestions
+        && data.accuracyPct is int && data.accuracyPct >= 0 && data.accuracyPct <= 100
+        && data.timeTakenSec is int && data.timeTakenSec >= 0 && data.timeTakenSec <= 86400
+        && data.topicBreakdown is list && data.topicBreakdown.size() <= 16
+        && data.difficultyBreakdown is list && data.difficultyBreakdown.size() <= 3
+        && isBoundedStringArray(data.questionIds, 200)
+        && data.selectedAnswers is map && data.selectedAnswers.size() <= 200
+        && isBoundedStringArray(data.markedForReviewIds, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminGrant(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'grantedBy', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'grantedBy', 'grantedAt'])
+        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.grantedBy is string && data.grantedBy == request.auth.uid && isValidId(data.grantedBy)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'userEmail', 'userName', 'eventType',
+          'module', 'summary', 'metadata', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'userEmail', 'userName', 'eventType',
+          'module', 'summary', 'metadata', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 254
+        && (request.auth.token.email == null || data.userEmail == request.auth.token.email)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && data.eventType in [
+          'login', 'logout', 'module_visit', 'visualizer_op',
+          'note_completed', 'dsa_mcq_mock', 'problem_solved',
+          'java_module_completed', 'java_problem_solved', 'java_mcq_quiz',
+          'python_module_completed', 'python_problem_solved', 'python_mcq_quiz',
+          'settings_updated'
+        ]
+        && data.module is string && data.module.size() >= 1 && data.module.size() <= 64
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240
+        && data.metadata is string && data.metadata.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      // Strict owner or verified admin read; list restricted strictly to verified admin
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (!('lastLoginAt' in incoming()) || incoming().lastLoginAt == request.time);
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (!('lastLoginAt' in incoming()) || incoming().lastLoginAt == request.time || (('lastLoginAt' in existing()) && incoming().lastLoginAt == existing().lastLoginAt))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'photoURL',
+          'defaultLanguage', 'defaultSpeed', 'showGrid',
+          'showReflections', 'autoPlayOnRun', 'updatedAt',
+          'lastLoginAt', 'loginCount', 'lastActiveModule'
+        ]);
+
+      allow delete: if false;
+
+      // Synced Learning Progress ('main' for DSA, 'java' for Java Course, 'python' for Python Course)
+      match /progress/{progressId} {
+        allow get: if isValidId(userId) && progressId in ['main', 'java', 'python'] && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().updatedAt == request.time
+          && (
+            (progressId == 'main' && isValidLearningProgress(incoming(), userId))
+            || (progressId == 'java' && isValidJavaCourseProgress(incoming(), userId))
+            || (progressId == 'python' && isValidPythonCourseProgress(incoming(), userId))
+          );
+
+        allow update: if isValidId(userId)
+          && isOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (
+            (
+              progressId == 'main'
+              && isValidLearningProgress(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'operationsRun', 'modulesExplored', 'quizzesAnswered', 'quizzesCorrect',
+                'completedNoteIds', 'bookmarkedNoteIds', 'noteMcqScores',
+                'mcqCompletedIds', 'mcqWrongIds', 'mcqBookmarkedIds', 'mcqTopicStats',
+                'dailyCompletedDates', 'currentStreak', 'longestStreak',
+                'solvedProblemIds', 'bookmarkedProblemIds', 'updatedAt'
+              ])
+            )
+            || (
+              progressId == 'java'
+              && isValidJavaCourseProgress(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+                'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+                'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+                'currentStreak', 'longestStreak', 'updatedAt'
+              ])
+            )
+            || (
+              progressId == 'python'
+              && isValidPythonCourseProgress(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'completedModuleIds', 'bookmarkedModuleIds', 'recentModuleIds',
+                'solvedProblemIds', 'mcqCompletedIds', 'mcqWrongIds', 'mcqModuleStats',
+                'quizTotalAnswered', 'quizTotalCorrect', 'dailyGoalMinutes', 'dailyStudyDates',
+                'currentStreak', 'longestStreak', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(userId) && progressId in ['main', 'java', 'python'] && (isOwner(userId) || isAdmin());
+      }
+
+      // Mock Test History (append-only owned subcollection)
+      match /mockResults/{mockId} {
+        allow get: if isValidId(userId) && isValidId(mockId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid));
+
+        allow create: if isValidId(userId)
+          && isValidId(mockId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidMcqMockResult(incoming(), userId, mockId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(mockId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Admin RBAC Grants
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminGrant(incoming(), adminUid)
+        && incoming().grantedAt == request.time;
+
+      allow update: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminGrant(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().grantedAt == request.time;
+
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Append-Only User Activity & Login Audit Logs
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidActivityLog(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(logId) && isAdmin();
+    }
+  }
+}
