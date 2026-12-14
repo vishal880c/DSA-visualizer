@@ -71,7 +71,7 @@ export const PythonProjectsView: React.FC<PythonProjectsViewProps> = ({
                     : PYTHON_PROJECTS.find((p) => p.level === lvl);
                 if (first) handleSelectProject(first.id);
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 levelFilter === lvl
                   ? 'bg-emerald-600 text-white'
                   : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
@@ -139,7 +139,7 @@ export const PythonProjectsView: React.FC<PythonProjectsViewProps> = ({
                   activeProject.expectedOutput,
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5" />
               Open in Python Playground

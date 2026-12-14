@@ -243,6 +243,48 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidFeedbackEntry(data, feedbackId) {
+      return data.keys().hasAll([
+          'feedbackId', 'ownerId', 'userName', 'userEmail',
+          'category', 'rating', 'subject', 'message',
+          'status', 'adminReply', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'feedbackId', 'ownerId', 'userName', 'userEmail',
+          'category', 'rating', 'subject', 'message',
+          'status', 'adminReply', 'createdAt', 'updatedAt'
+        ])
+        && data.feedbackId is string && data.feedbackId == feedbackId && isValidId(data.feedbackId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 254
+        && data.category in ['feedback', 'bug', 'feature', 'question']
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 140
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.status in ['open', 'reviewed', 'resolved']
+        && data.adminReply is string && data.adminReply.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCodeSnippet(data, userId, snippetId) {
+      return data.keys().hasAll([
+          'snippetId', 'ownerId', 'language', 'title', 'code', 'stdin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'snippetId', 'ownerId', 'language', 'title', 'code', 'stdin', 'createdAt', 'updatedAt'
+        ])
+        && data.snippetId is string && data.snippetId == snippetId && isValidId(data.snippetId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.language in ['java', 'cpp', 'python', 'js']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 12000
+        && data.stdin is string && data.stdin.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
     match /users/{userId} {
       // Strict owner or verified admin read; list restricted strictly to verified admin
@@ -270,7 +312,7 @@ service cloud.firestore {
           'lastLoginAt', 'loginCount', 'lastActiveModule'
         ]);
 
-      allow delete: if false;
+      allow delete: if isValidId(userId) && isAdmin();
 
       // Synced Learning Progress ('main' for DSA, 'java' for Java Course, 'python' for Python Course)
       match /progress/{progressId} {
@@ -343,6 +385,34 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isValidId(userId) && isValidId(mockId) && (isOwner(userId) || isAdmin());
       }
+
+      // User-Saved Custom Code Snippets (Java, C++, Python, JS)
+      match /snippets/{snippetId} {
+        allow get: if isValidId(userId) && isValidId(snippetId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isAdmin() || (isOwner(userId) && resource.data.ownerId == request.auth.uid));
+
+        allow create: if isValidId(userId)
+          && isValidId(snippetId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidCodeSnippet(incoming(), userId, snippetId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(snippetId)
+          && isOwner(userId)
+          && isValidCodeSnippet(incoming(), userId, snippetId)
+          && incoming().snippetId == existing().snippetId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'language', 'title', 'code', 'stdin', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(snippetId) && (isOwner(userId) || isAdmin());
+      }
     }
 
     // Admin RBAC Grants
@@ -377,6 +447,39 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isValidId(logId) && isAdmin();
+    }
+
+    // User Feedback & Support Submissions (Create by verified users; read/moderate/delete strictly by admins)
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(feedbackId)
+        && isVerifiedUser()
+        && isValidFeedbackEntry(incoming(), feedbackId)
+        && incoming().ownerId == request.auth.uid
+        && (request.auth.token.email == null || incoming().userEmail == request.auth.token.email)
+        && incoming().status == 'open'
+        && incoming().adminReply == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(feedbackId)
+        && isAdmin()
+        && isValidFeedbackEntry(incoming(), feedbackId)
+        && incoming().feedbackId == existing().feedbackId
+        && incoming().ownerId == existing().ownerId
+        && incoming().userName == existing().userName
+        && incoming().userEmail == existing().userEmail
+        && incoming().category == existing().category
+        && incoming().rating == existing().rating
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+
+      allow delete: if isValidId(feedbackId) && isAdmin();
     }
   }
 }

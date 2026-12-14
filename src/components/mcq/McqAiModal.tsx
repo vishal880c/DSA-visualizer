@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   X,
@@ -6,12 +6,11 @@ import {
   AlertTriangle,
   RotateCcw,
   BookOpen,
-  Boxes,
   HelpCircle,
   CheckCircle2,
   XCircle,
 } from 'lucide-react';
-import type { PlacementMcq, VisualizerRef } from '../../types/mcq';
+import type { PlacementMcq } from '../../types/mcq';
 import { McqFormattedText } from './McqFormattedText';
 
 interface AiExplainPayload {
@@ -36,17 +35,24 @@ interface McqAiModalProps {
   userSelectedIndex?: number;
   onClose: () => void;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (ref: VisualizerRef) => void;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+async function parseJsonSafe<T>(resp: Response): Promise<T | null> {
+  try {
+    const raw = await resp.text();
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
 
 export const McqAiModal: React.FC<McqAiModalProps> = ({
   question,
   userSelectedIndex,
   onClose,
   onOpenNote,
-  onOpenVisualizer,
 }) => {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -58,6 +64,11 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
   const [bonusQuestions, setBonusQuestions] = useState<BonusAiQuestion[]>([]);
   const [bonusSelections, setBonusSelections] = useState<Record<string, number>>({});
 
+  const activeQuestionIdRef = useRef<string | null>(question?.id ?? null);
+  activeQuestionIdRef.current = question?.id ?? null;
+  const explainAbortRef = useRef<AbortController | null>(null);
+  const bonusAbortRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     if (retryCountdown <= 0) return;
     const t = window.setTimeout(() => setRetryCountdown((s) => Math.max(0, s - 1)), 1000);
@@ -65,6 +76,10 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
   }, [retryCountdown]);
 
   const fetchExplanation = async (q: PlacementMcq) => {
+    explainAbortRef.current?.abort();
+    const controller = new AbortController();
+    explainAbortRef.current = controller;
+
     setLoading(true);
     setErrorMsg(null);
     setExplanationData(null);
@@ -96,14 +111,20 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
           preferredLanguage: 'java',
           question: promptQuestion.slice(0, 490),
         }),
+        signal: controller.signal,
       });
-      const data = await resp.json();
+      const data = await parseJsonSafe<AiExplainPayload & { error?: string; retryAfterSec?: number }>(resp);
+      if (controller.signal.aborted || activeQuestionIdRef.current !== q.id) return;
       if (!resp.ok) {
         if (resp.status === 429) {
           const retrySec = Number(data?.retryAfterSec ?? resp.headers.get('Retry-After') ?? 10);
           if (Number.isFinite(retrySec) && retrySec > 0) setRetryCountdown(retrySec);
         }
         setErrorMsg(data?.error || `AI explanation unavailable (${resp.status}).`);
+        return;
+      }
+      if (!data) {
+        setErrorMsg('Received an unexpected response from AI Tutor endpoint.');
         return;
       }
       setExplanationData({
@@ -114,26 +135,50 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
         pythonExplanation: data.pythonExplanation ? String(data.pythonExplanation) : undefined,
         keyTakeaway: String(data.keyTakeaway ?? ''),
       });
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      if (controller.signal.aborted || activeQuestionIdRef.current !== q.id) return;
       setErrorMsg(
         'Could not connect to AI Tutor endpoint. The built-in explanation remains available in your review.',
       );
     } finally {
-      setLoading(false);
+      if (explainAbortRef.current === controller) {
+        explainAbortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (!question) return;
+    explainAbortRef.current?.abort();
+    bonusAbortRef.current?.abort();
+    setBonusLoading(false);
     setBonusQuestions([]);
     setBonusSelections({});
     setBonusError(null);
+
+    if (!question) {
+      setLoading(false);
+      setErrorMsg(null);
+      setExplanationData(null);
+      return;
+    }
+
     void fetchExplanation(question);
+    return () => {
+      explainAbortRef.current?.abort();
+      bonusAbortRef.current?.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question?.id]);
 
   const handleGenerateBonusAiDrill = async () => {
     if (!question) return;
+    const reqQuestionId = question.id;
+    bonusAbortRef.current?.abort();
+    const controller = new AbortController();
+    bonusAbortRef.current = controller;
+
     setBonusLoading(true);
     setBonusError(null);
     setBonusSelections({});
@@ -155,8 +200,10 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
           difficulty: mappedDifficulty,
           count: 2,
         }),
+        signal: controller.signal,
       });
-      const data = await resp.json();
+      const data = await parseJsonSafe<{ questions?: BonusAiQuestion[]; error?: string; retryAfterSec?: number }>(resp);
+      if (controller.signal.aborted || activeQuestionIdRef.current !== reqQuestionId) return;
       if (!resp.ok) {
         if (resp.status === 429) {
           const retrySec = Number(data?.retryAfterSec ?? resp.headers.get('Retry-After') ?? 10);
@@ -165,11 +212,16 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
         setBonusError(data?.error || `Could not generate AI bonus questions (${resp.status}).`);
         return;
       }
-      setBonusQuestions(Array.isArray(data.questions) ? data.questions : []);
-    } catch {
+      setBonusQuestions(Array.isArray(data?.questions) ? data.questions : []);
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      if (controller.signal.aborted || activeQuestionIdRef.current !== reqQuestionId) return;
       setBonusError('Network error while generating bonus AI questions.');
     } finally {
-      setBonusLoading(false);
+      if (bonusAbortRef.current === controller) {
+        bonusAbortRef.current = null;
+        setBonusLoading(false);
+      }
     }
   };
 
@@ -297,7 +349,7 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
                 type="button"
                 disabled={bonusLoading || retryCountdown > 0}
                 onClick={handleGenerateBonusAiDrill}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50 transition-colors"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50 transition-colors"
               >
                 {bonusLoading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -352,7 +404,7 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
                               onClick={() =>
                                 setBonusSelections((prev) => ({ ...prev, [bq.id]: optIdx }))
                               }
-                              className={`w-full text-left px-3 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${cls}`}
+                              className={`w-full min-h-[40px] sm:min-h-0 text-left px-3 py-2 sm:py-1.5 rounded-lg border flex items-center justify-between gap-2 ${cls}`}
                             >
                               <span>
                                 {LETTERS[optIdx]}) {opt}
@@ -386,36 +438,25 @@ export const McqAiModal: React.FC<McqAiModalProps> = ({
         {/* Footer quick links */}
         <div className="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenNote(question.relatedNoteId);
+                }}
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-cyan-500" />
+                Read Concept Notes
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                onOpenNote(question.relatedNoteId);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+              onClick={onClose}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700"
             >
-              <BookOpen className="w-3.5 h-3.5 text-cyan-500" />
-              Read Concept Notes
+              Done
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenVisualizer(question.relatedVisualizer);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20"
-            >
-              <Boxes className="w-3.5 h-3.5" />
-              {question.relatedVisualizer.label}
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700"
-          >
-            Done
-          </button>
         </div>
       </div>
     </div>

@@ -612,6 +612,158 @@
         "metadata",
         "createdAt"
       ]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "User-submitted feedback, bug report, feature request, or question stored in /feedback/{feedbackId}.",
+      "type": "object",
+      "properties": {
+        "feedbackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique feedback document ID matching the path parameter."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Author Firebase Auth UID."
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Author display name."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified author Google email address."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["feedback", "bug", "feature", "question"],
+          "description": "Feedback category."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short feedback subject line."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Detailed feedback message body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "reviewed", "resolved"],
+          "description": "Moderation status managed by admins."
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional reply written by an administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of feedback submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status or reply update."
+        }
+      },
+      "required": [
+        "feedbackId",
+        "ownerId",
+        "userName",
+        "userEmail",
+        "category",
+        "rating",
+        "subject",
+        "message",
+        "status",
+        "adminReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CodeSnippet": {
+      "title": "CodeSnippet",
+      "description": "User-authored custom code snippet saved from Code Terminal or Playgrounds under /users/{userId}/snippets/{snippetId}.",
+      "type": "object",
+      "properties": {
+        "snippetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique snippet identifier matching the document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["java", "cpp", "python", "js"],
+          "description": "Programming language of the saved snippet."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User-provided title for the saved program."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Source code written by the user."
+        },
+        "stdin": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional saved standard input text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the snippet was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the snippet was last updated."
+        }
+      },
+      "required": [
+        "snippetId",
+        "ownerId",
+        "language",
+        "title",
+        "code",
+        "stdin",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -627,6 +779,10 @@
       "schema": { "$ref": "#/entities/McqMockResultRecord" },
       "description": "Private completed Placement MCQ mock exam results owned by userId."
     },
+    "/users/{userId}/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/CodeSnippet" },
+      "description": "User-saved custom code snippets for Java, C++, Python, and JavaScript."
+    },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminGrant" },
       "description": "Admin role grants readable by the grantee or verified admins, writable only by verified admins."
@@ -634,6 +790,10 @@
     "/activityLogs/{logId}": {
       "schema": { "$ref": "#/entities/ActivityLog" },
       "description": "Append-only user login and learning activity logs readable by owner or verified admins."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "User feedback submissions creatable by verified users; readable, updatable, and deletable strictly by verified admins."
     }
   }
 }

@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   BookOpen,
-  Boxes,
   Check,
   CheckCircle2,
   Code2,
@@ -15,7 +14,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { VisualizerRef } from '../../types/mcq';
 import type { CodingPlatformName, CodingProblem } from '../../types/problems';
 
 interface ProblemDetailModalProps {
@@ -26,7 +24,6 @@ interface ProblemDetailModalProps {
   onToggleSolved: (problemId: string) => void;
   onToggleBookmark: (problemId: string) => void;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (ref: VisualizerRef) => void;
 }
 
 const DIFF_CLASS: Record<CodingProblem['difficulty'], string> = {
@@ -52,7 +49,6 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
   onToggleSolved,
   onToggleBookmark,
   onOpenNote,
-  onOpenVisualizer,
 }) => {
   const [revealedHints, setRevealedHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
@@ -62,13 +58,21 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiHint, setAiHint] = useState<{ hint: string; guidingQuestion: string } | null>(null);
+  const activeProblemIdRef = useRef<string | null>(problem?.id ?? null);
+  activeProblemIdRef.current = problem?.id ?? null;
+  const hintAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    hintAbortRef.current?.abort();
+    setAiLoading(false);
     setRevealedHints(0);
     setShowSolution(false);
     setCopied(false);
     setAiError(null);
     setAiHint(null);
+    return () => {
+      hintAbortRef.current?.abort();
+    };
   }, [problem?.id]);
 
   useEffect(() => {
@@ -95,6 +99,11 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
   };
 
   const handleRequestAiHint = async () => {
+    const reqProblemId = problem.id;
+    hintAbortRef.current?.abort();
+    const controller = new AbortController();
+    hintAbortRef.current = controller;
+
     setAiLoading(true);
     setAiError(null);
     try {
@@ -107,24 +116,38 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
           problemText: problem.statement,
           previousHints: problem.hints.slice(0, revealedHints),
         }),
+        signal: controller.signal,
       });
-      const json = (await resp.json()) as {
+      const raw = await resp.text();
+      let json: {
         hint?: string;
         guidingQuestion?: string;
         error?: string;
-      };
+      } = {};
+      try {
+        json = raw ? (JSON.parse(raw) as typeof json) : {};
+      } catch {
+        json = {};
+      }
+      if (controller.signal.aborted || activeProblemIdRef.current !== reqProblemId) return;
+
       if (!resp.ok || !json.hint) {
-        setAiError(json.error ?? 'Could not fetch AI hint right now.');
+        setAiError(json.error ?? `Could not fetch AI hint right now (HTTP ${resp.status}).`);
       } else {
         setAiHint({
           hint: json.hint,
           guidingQuestion: json.guidingQuestion ?? '',
         });
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      if (controller.signal.aborted || activeProblemIdRef.current !== reqProblemId) return;
       setAiError('Network error while requesting AI hint.');
     } finally {
-      setAiLoading(false);
+      if (hintAbortRef.current === controller) {
+        hintAbortRef.current = null;
+        setAiLoading(false);
+      }
     }
   };
 
@@ -165,7 +188,7 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onToggleSolved(problem.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 isSolved
                   ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                   : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50'
@@ -179,7 +202,7 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
               type="button"
               onClick={() => onToggleBookmark(problem.id)}
               aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark problem'}
-              className={`p-2 rounded-lg border transition-colors ${
+              className={`min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg border transition-colors ${
                 isBookmarked
                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-300'
                   : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-amber-500'
@@ -192,7 +215,7 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close problem details"
-              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -252,18 +275,18 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
               {problem.examples.map((ex, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b1a] p-3 font-mono text-xs space-y-1"
+                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b1a] p-3 font-mono text-xs space-y-1 overflow-x-auto"
                 >
-                  <div>
+                  <div className="break-words">
                     <span className="text-cyan-600 dark:text-cyan-400 font-semibold">Input: </span>
                     <span className="text-slate-800 dark:text-slate-200">{ex.input}</span>
                   </div>
-                  <div>
+                  <div className="break-words">
                     <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Output: </span>
                     <span className="text-slate-800 dark:text-slate-200">{ex.output}</span>
                   </div>
                   {ex.explanation && (
-                    <div className="text-slate-500 dark:text-slate-400 font-sans pt-0.5">
+                    <div className="text-slate-500 dark:text-slate-400 font-sans pt-0.5 break-words">
                       {ex.explanation}
                     </div>
                   )}
@@ -446,27 +469,16 @@ export const ProblemDetailModal: React.FC<ProblemDetailModalProps> = ({
                 onClose();
                 onOpenNote(problem.relatedNoteId);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
             >
               <BookOpen className="w-3.5 h-3.5" />
               Read Concept Notes
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenVisualizer(problem.relatedVisualizer);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20"
-            >
-              <Boxes className="w-3.5 h-3.5" />
-              {problem.relatedVisualizer.label}
             </button>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800"
+            className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800"
           >
             Close
           </button>

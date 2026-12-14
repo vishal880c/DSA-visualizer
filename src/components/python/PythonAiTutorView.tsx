@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -39,9 +39,20 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
   const [apiError, setApiError] = useState<string | null>(null);
   const [reply, setReply] = useState<PythonTutorResponse | null>(null);
   const [copied, setCopied] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const handleAskTutor = async (e: React.FormEvent) => {
     e.preventDefault();
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setApiError(null);
     try {
@@ -56,17 +67,32 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
           code,
           errorText,
         }),
+        signal: controller.signal,
       });
-      const data = (await res.json()) as PythonTutorResponse & { error?: string };
-      if (!res.ok) {
-        setApiError(data.error ?? 'Failed to reach AI Python Tutor.');
-      } else {
-        setReply(data);
+      const raw = await res.text();
+      let data: Partial<PythonTutorResponse> & { error?: string } = {};
+      try {
+        data = raw ? (JSON.parse(raw) as typeof data) : {};
+      } catch {
+        data = {};
       }
-    } catch {
+      if (controller.signal.aborted) return;
+
+      if (!res.ok) {
+        setApiError(data.error ?? `Failed to reach AI Python Tutor (HTTP ${res.status}).`);
+      } else if (!data.title) {
+        setApiError('Received an unexpected response from AI Python Tutor.');
+      } else {
+        setReply(data as PythonTutorResponse);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
       setApiError('Network error while contacting /api/python/tutor.');
     } finally {
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -113,7 +139,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
                 key={m.id}
                 type="button"
                 onClick={() => setMode(m.id)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-[40px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   mode === m.id
                     ? 'bg-purple-600 text-white'
                     : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-purple-500/40'
@@ -134,7 +160,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               aria-label="Select Python topic for AI Tutor"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               {PYTHON_MODULES.map((m) => (
                 <option key={m.id} value={m.title}>
@@ -154,7 +180,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
                 setDifficulty(e.target.value as 'beginner' | 'intermediate' | 'advanced')
               }
               aria-label="Select depth level"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -172,7 +198,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
             onChange={(e) => setQuestion(e.target.value)}
             rows={3}
             placeholder="e.g., How does a closure capture variables across nested functions?"
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-purple-500"
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-purple-500"
           />
         </div>
 
@@ -187,7 +213,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
               rows={5}
               spellCheck={false}
               placeholder="Paste your Python code here..."
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:outline-none focus:border-purple-500"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 px-3 py-2 font-mono text-base sm:text-xs text-slate-100 focus:outline-none focus:border-purple-500"
             />
           </div>
         )}
@@ -203,7 +229,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
               rows={3}
               spellCheck={false}
               placeholder="e.g., TypeError: 'int' object is not subscriptable"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-rose-300 focus:outline-none focus:border-purple-500"
+              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-950 px-3 py-2 font-mono text-base sm:text-xs text-rose-300 focus:outline-none focus:border-purple-500"
             />
           </div>
         )}
@@ -211,7 +237,7 @@ export const PythonAiTutorView: React.FC<PythonAiTutorViewProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white px-4 py-2.5 text-xs font-semibold"
+          className="w-full min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-60 text-white px-4 py-2.5 text-xs font-semibold"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
           {loading ? 'Thinking with Gemini...' : 'Ask AI Python Tutor'}

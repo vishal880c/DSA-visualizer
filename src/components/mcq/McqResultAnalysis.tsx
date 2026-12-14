@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   BookOpen,
   Bookmark,
-  Boxes,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -17,7 +16,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import type { McqMockResult, PlacementMcq, VisualizerRef } from '../../types/mcq';
+import type { McqMockResult, PlacementMcq } from '../../types/mcq';
 import { McqFormattedText } from './McqFormattedText';
 
 type ReviewFilter = 'all' | 'incorrect' | 'correct' | 'unattempted' | 'marked';
@@ -28,7 +27,6 @@ interface McqResultAnalysisProps {
   bookmarkedIds: string[];
   onToggleBookmark: (questionId: string) => void;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (ref: VisualizerRef) => void;
   onExplainWithAi: (question: PlacementMcq, userSelectedIndex?: number) => void;
   onPracticeSimilar: (question: PlacementMcq) => void;
   onRetakeIncorrect?: (incorrectQuestions: PlacementMcq[]) => void;
@@ -50,7 +48,6 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
   bookmarkedIds,
   onToggleBookmark,
   onOpenNote,
-  onOpenVisualizer,
   onExplainWithAi,
   onPracticeSimilar,
   onRetakeIncorrect,
@@ -97,7 +94,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+    <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 pb-20 sm:pb-6">
       <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
         {/* Top Action Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -105,7 +102,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
             <button
               type="button"
               onClick={onBackToHub}
-              className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 shrink-0"
+              className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Hub
@@ -124,7 +121,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
             <button
               type="button"
               onClick={() => onRetakeIncorrect(incorrectQuestions)}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-colors shrink-0"
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-0 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-colors shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Retry {incorrectQuestions.length} Incorrect
@@ -296,7 +293,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleChangeFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                     filter === tab.id
                       ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
                       : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'
@@ -455,7 +452,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenNote(q.relatedNoteId)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
                       >
                         <BookOpen className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                         <span className="truncate">Read Concept</span>
@@ -463,17 +460,8 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => onOpenVisualizer(q.relatedVisualizer)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20"
-                      >
-                        <Boxes className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Visualize</span>
-                      </button>
-
-                      <button
-                        type="button"
                         onClick={() => onExplainWithAi(q, chosen)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
+                        className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
                       >
                         <Sparkles className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">Explain with AI</span>
@@ -482,7 +470,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
                       <button
                         type="button"
                         onClick={() => onPracticeSimilar(q)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                        className="col-span-2 sm:col-span-1 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
                       >
                         <Zap className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">Practice Similar</span>
@@ -505,7 +493,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   Prev
@@ -514,7 +502,7 @@ export const McqResultAnalysis: React.FC<McqResultAnalysisProps> = ({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
                 >
                   Next
                   <ChevronRight className="w-3.5 h-3.5" />

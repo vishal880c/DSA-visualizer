@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   BookmarkCheck,
   BookOpen,
   CheckCircle2,
   Clock,
   Flame,
   Layers,
+  MessageSquareText,
   Search,
   Sparkles,
   Target,
   TrendingUp,
+  Workflow,
 } from 'lucide-react';
 import {
   JAVA_LEARNING_PATH_STEPS,
@@ -26,16 +29,21 @@ import type {
   JavaLevel,
   JavaModuleId,
 } from '../../types/java';
+import type { JavaInterviewChapterId } from '../../types/javaInterview';
+import type { OopsStageId } from '../../types/oopsInterview';
 
 interface JavaDashboardOverviewProps {
   progress: JavaCourseProgress;
   onOpenModule: (moduleId: JavaModuleId) => void;
   onOpenPlayground: () => void;
   onStartModuleMcq: (moduleId: JavaModuleId) => void;
-  onOpenInterview: () => void;
+  onOpenInterview: (chapterId?: JavaInterviewChapterId) => void;
+  onOpenOopsInterview?: (stageId?: OopsStageId) => void;
   onOpenProjects: () => void;
   onChangeDailyGoal: (minutes: number) => void;
   initialRevisionMode?: boolean;
+  dsaChaptersDone?: number;
+  onOpenDsaGuide?: () => void;
 }
 
 const GOAL_OPTIONS = [15, 30, 45, 60, 90];
@@ -46,9 +54,12 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
   onOpenPlayground,
   onStartModuleMcq,
   onOpenInterview,
+  onOpenOopsInterview,
   onOpenProjects,
   onChangeDailyGoal,
   initialRevisionMode = false,
+  dsaChaptersDone = 0,
+  onOpenDsaGuide,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<JavaLevel | 'all'>('all');
@@ -186,7 +197,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
               value={progress.dailyGoalMinutes}
               onChange={(e) => onChangeDailyGoal(Number(e.target.value))}
               aria-label="Daily Java study goal minutes"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-base sm:text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
             >
               {GOAL_OPTIONS.map((mins) => (
                 <option key={mins} value={mins}>
@@ -198,6 +209,91 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {progress.bookmarkedModuleIds.length} bookmarked · {totalImplementedMcqs} MCQs live
           </p>
+        </div>
+      </div>
+
+      {/* 23-Chapter DSA Guide & 20-Chapter Interview Handbook Callouts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        {onOpenDsaGuide && (
+          <div className="rounded-xl border border-slate-200 dark:border-cyan-500/25 bg-white/95 dark:bg-[#090f24]/90 p-4 flex flex-col justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
+                <Workflow className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-600 dark:text-cyan-400 font-medium tabular-nums">
+                  <span>DSA in Java · 5 Tracks</span>
+                  <span>·</span>
+                  <span>{dsaChaptersDone} / 23 chapters completed</span>
+                </div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                  Complete Data Structures &amp; Algorithms Guide in Java
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                  Complexity, Arrays, Hashing, Sliding Window, Trees, Graphs, Trie, DP, Segment/Fenwick Trees &amp; 9 Sorts — runnable directly in the Java Playground.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onOpenDsaGuide}
+                className="w-full sm:w-auto min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                Open 23-Chapter DSA Guide
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-xl border border-slate-200 dark:border-purple-500/25 bg-white/95 dark:bg-[#090f24]/90 p-4 flex flex-col justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+              <MessageSquareText className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-purple-600 dark:text-purple-400 font-medium tabular-nums">
+                <span>20 Chapters · 314 Q&amp;As + 140 OOPs Q&amp;As</span>
+                <span>·</span>
+                <span>Coding, Scenarios, Tricky &amp; Rapid Fire</span>
+              </div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                Java &amp; OOPs Interview Hub · 454 Detailed Q&amp;As
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                Core Java, JVM/GC, Concurrency, Spring Boot, Coding Rounds, 8-Stage OOPs Mastery (Encapsulation, Inheritance, Polymorphism, Abstraction, SOLID &amp; Relationships) &amp; Cheat Sheet.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {onOpenOopsInterview && (
+              <button
+                type="button"
+                onClick={() => onOpenOopsInterview()}
+                className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                OOPs Interview (140)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenInterview('ch20-cheat-sheet')}
+              className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              Ch 20 Cheat Sheet
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenInterview()}
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              Open Interview Hub (314)
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -354,7 +450,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search topics or subtopics..."
                 aria-label="Search Java course modules"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
               />
             </div>
 
@@ -364,7 +460,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
                   key={lvl}
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
                     levelFilter === lvl
                       ? 'bg-cyan-600 text-white'
                       : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'
@@ -377,7 +473,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
               <button
                 type="button"
                 onClick={() => setRevisionOnlyBookmarked((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   revisionOnlyBookmarked
                     ? 'bg-purple-600 text-white'
                     : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500/40'
@@ -439,7 +535,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenModule(mod.id)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+                      className="flex-1 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       {isDone ? 'Review Module' : 'Study Module'}
@@ -447,7 +543,7 @@ export const JavaDashboardOverview: React.FC<JavaDashboardOverviewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartModuleMcq(mod.id)}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-purple-500/40 whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 sm:px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-purple-500/40 whitespace-nowrap"
                     >
                       <Clock className="w-3.5 h-3.5 text-purple-400" />
                       Quiz

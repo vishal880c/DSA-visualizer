@@ -166,7 +166,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               value={moduleFilter}
               onChange={(e) => setModuleFilter(e.target.value as PythonModuleId | 'all' | 'weak')}
               aria-label="Filter Python MCQs by module"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               <option value="all">All 30 Python Modules</option>
               <option value="weak">Wrong Answers Retry ({progress.mcqWrongIds.length})</option>
@@ -186,7 +186,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               value={difficultyFilter}
               onChange={(e) => setDifficultyFilter(e.target.value as PythonMcqDifficulty | 'all')}
               aria-label="Filter Python MCQs by difficulty"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               <option value="all">All Difficulties</option>
               <option value="easy">Easy</option>
@@ -203,7 +203,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               value={companyFilter}
               onChange={(e) => setCompanyFilter(e.target.value as PythonCompanyTag | 'all')}
               aria-label="Filter Python MCQs by company tag"
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               <option value="all">All Companies (7)</option>
               {PYTHON_COMPANY_FILTERS.map((c) => (
@@ -223,7 +223,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
                 value={questionCount}
                 onChange={(e) => setQuestionCount(Number(e.target.value))}
                 aria-label="Number of Python MCQ questions"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 tabular-nums"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 tabular-nums"
               >
                 {QUESTION_COUNT_CHOICES.map((c) => (
                   <option key={c} value={c}>
@@ -237,7 +237,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               type="button"
               disabled={matchingQuestions.length === 0}
               onClick={startQuiz}
-              className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 text-white px-4 py-1.5 text-xs font-semibold whitespace-nowrap h-[32px]"
+              className="rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 text-white px-4 py-1.5 text-xs font-semibold whitespace-nowrap min-h-[42px] sm:min-h-0 sm:h-[32px]"
             >
               {quizStarted ? 'New Quiz' : `Start (${matchingQuestions.length})`}
             </button>
@@ -266,7 +266,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
           <button
             type="button"
             onClick={startQuiz}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-xs font-semibold"
+            className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-xs font-semibold"
           >
             <Target className="w-4 h-4" />
             Launch Timed Practice Session
@@ -305,7 +305,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
                 <button
                   type="button"
                   onClick={handleFinishQuiz}
-                  className="rounded-lg bg-purple-600 hover:bg-purple-500 text-white px-3 py-1 text-xs font-semibold"
+                  className="min-h-[40px] sm:min-h-0 rounded-lg bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 sm:py-1 text-xs font-semibold"
                 >
                   Submit Quiz ({Object.keys(answers).length}/{activePool.length})
                 </button>
@@ -327,7 +327,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               <button
                 type="button"
                 onClick={startQuiz}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-semibold"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-semibold"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Practice Another Set
@@ -369,7 +369,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
                     key={optIdx}
                     type="button"
                     onClick={() => handleSelectOption(currentQuestion.id, optIdx)}
-                    className={`w-full text-left rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors ${btnClass}`}
+                    className={`w-full min-h-[44px] sm:min-h-0 text-left rounded-xl border px-3.5 py-3 sm:py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors ${btnClass}`}
                   >
                     <span>
                       <span className="font-mono font-bold mr-2">
@@ -419,7 +419,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
                     key={q.id}
                     type="button"
                     onClick={() => setCurrentIdx(idx)}
-                    className={`h-7 min-w-[28px] px-1.5 rounded-md border text-[11px] font-semibold tabular-nums ${dotClass}`}
+                    className={`h-9 min-w-[36px] sm:h-7 sm:min-w-[28px] px-1.5 rounded-md border text-[11px] font-semibold tabular-nums ${dotClass}`}
                   >
                     {idx + 1}
                   </button>
@@ -427,12 +427,12 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
               })}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="w-full sm:w-auto flex items-center gap-2">
               <button
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40"
+                className="flex-1 sm:flex-none min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40"
               >
                 Previous
               </button>
@@ -440,7 +440,7 @@ export const PythonMcqQuizView: React.FC<PythonMcqQuizViewProps> = ({
                 type="button"
                 disabled={currentIdx >= activePool.length - 1}
                 onClick={() => setCurrentIdx((i) => Math.min(activePool.length - 1, i + 1))}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                className="flex-1 sm:flex-none min-h-[42px] sm:min-h-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
               >
                 Next Question
               </button>

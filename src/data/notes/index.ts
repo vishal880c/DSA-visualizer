@@ -4,6 +4,8 @@ import { LINKED_STACK_QUEUE_TOPICS } from './linearStructuresPart2';
 import { RECURSION_SEARCH_SORT_TOPICS } from './recursionSortSearch';
 import { TREES_AND_HEAP_TOPICS } from './treesAndHeap';
 import { GRAPHS_HASHING_PARADIGMS_TOPICS } from './graphsHashingParadigms';
+import { PDF_PATTERNS_TOPICS } from './pdfPatternsTopics';
+import { PDF_PARADIGMS_BIT_TOPICS } from './pdfParadigmsBitTopics';
 
 export const NOTE_TOPICS: NoteTopic[] = [
   ...FOUNDATIONS_AND_ARRAYS_TOPICS,
@@ -11,6 +13,8 @@ export const NOTE_TOPICS: NoteTopic[] = [
   ...RECURSION_SEARCH_SORT_TOPICS,
   ...TREES_AND_HEAP_TOPICS,
   ...GRAPHS_HASHING_PARADIGMS_TOPICS,
+  ...PDF_PATTERNS_TOPICS,
+  ...PDF_PARADIGMS_BIT_TOPICS,
 ].sort((a, b) => a.order - b.order);
 
 export const NOTE_CATEGORIES: NoteCategory[] = [

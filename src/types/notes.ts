@@ -1,5 +1,3 @@
-import type { ModuleId } from './dsa';
-
 export type NoteCategory =
   | 'Foundations'
   | 'Linear Structures'
@@ -23,16 +21,33 @@ export type NoteDiagramKind =
   | 'sorting'
   | 'trees'
   | 'bst'
+  | 'trie'
   | 'graphs'
   | 'hashing'
   | 'heap'
+  | 'sliding-window'
+  | 'two-pointer'
+  | 'intervals'
+  | 'backtracking'
   | 'greedy'
-  | 'dp';
+  | 'dp'
+  | 'dp-2d'
+  | 'bit-manipulation';
 
 export interface NoteOperationMeta {
   name: string;
   description: string;
   complexity: string;
+  syntax?: string;
+}
+
+export interface NotePatternDetail {
+  name: string;
+  useCase: string;
+  explanation: string;
+  complexity?: string;
+  codeJava?: string;
+  codePython?: string;
 }
 
 export interface NoteTypeVariant {
@@ -76,8 +91,8 @@ export interface NoteTopic {
   category: NoteCategory;
   subtopics: string[];
   readingTimeMin: number;
-  visualizerLink: {
-    moduleId: Exclude<ModuleId, 'dashboard' | 'settings' | 'notes'>;
+  visualizerLink?: {
+    moduleId: string;
     subOp?: string;
     label: string;
   };
@@ -90,6 +105,7 @@ export interface NoteTopic {
   stepByStep: string[];
   types: NoteTypeVariant[];
   operations: NoteOperationMeta[];
+  patterns?: NotePatternDetail[];
   realWorldExamples: string[];
   advantages: string[];
   disadvantages: string[];

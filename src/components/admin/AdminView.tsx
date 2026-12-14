@@ -8,21 +8,26 @@ import {
   Clock,
   Download,
   Eye,
+  Gamepad2,
   GraduationCap,
   LogIn,
+  MessageSquare,
   RefreshCw,
   Search,
   Shield,
   ShieldCheck,
   ShieldOff,
+  Star,
   Trash2,
   TerminalSquare,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { AdminSnakeGame } from './AdminSnakeGame';
 import {
   deleteActivityLogEntry,
+  deleteUserByAdmin,
   fetchAdminDashboardData,
   fetchUserDetailForAdmin,
   grantAdminAccess,
@@ -34,8 +39,16 @@ import {
   type AdminUserDetail,
   type AdminUserRecord,
 } from '../../services/adminService';
+import {
+  deleteFeedbackEntry,
+  FEEDBACK_MAX_REPLY,
+  fetchAllFeedbackForAdmin,
+  updateFeedbackAsAdmin,
+  type FeedbackRecord,
+  type FeedbackStatus,
+} from '../../services/feedbackService';
 
-type AdminTab = 'users' | 'activity' | 'rbac';
+type AdminTab = 'users' | 'activity' | 'feedback' | 'snake' | 'rbac';
 type EventFilter =
   | 'all'
   | 'auth'
@@ -96,25 +109,48 @@ export const AdminView: React.FC = () => {
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLogRecord[]>([]);
   const [adminGrants, setAdminGrants] = useState<AdminGrantRecord[]>([]);
+  const [feedbackList, setFeedbackList] = useState<FeedbackRecord[]>([]);
+  const [feedbackDrafts, setFeedbackDrafts] = useState<
+    Record<string, { status: FeedbackStatus; adminReply: string }>
+  >({});
 
   const [userSearch, setUserSearch] = useState('');
   const [activitySearch, setActivitySearch] = useState('');
   const [eventFilter, setEventFilter] = useState<EventFilter>('all');
+  const [feedbackSearch, setFeedbackSearch] = useState('');
+  const [feedbackStatusFilter, setFeedbackStatusFilter] = useState<'all' | FeedbackStatus>('all');
+  const [savingFeedbackId, setSavingFeedbackId] = useState<string | null>(null);
+  const [deletingFeedbackId, setDeletingFeedbackId] = useState<string | null>(null);
+  const [confirmDeleteFeedbackId, setConfirmDeleteFeedbackId] = useState<string | null>(null);
 
   const [selectedUser, setSelectedUser] = useState<AdminUserRecord | null>(null);
   const [userDetail, setUserDetail] = useState<AdminUserDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [rbacBusyUid, setRbacBusyUid] = useState<string | null>(null);
+  const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
+  const [deletingUid, setDeletingUid] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     if (!user || !isAdmin) return;
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchAdminDashboardData();
+      const [data, feedback] = await Promise.all([
+        fetchAdminDashboardData(),
+        fetchAllFeedbackForAdmin(),
+      ]);
       setUsers(data.users);
       setActivityLogs(data.activityLogs);
       setAdminGrants(data.adminGrants);
+      setFeedbackList(feedback);
+      const nextDrafts: Record<string, { status: FeedbackStatus; adminReply: string }> = {};
+      for (const item of feedback) {
+        nextDrafts[item.feedbackId] = {
+          status: item.status,
+          adminReply: item.adminReply,
+        };
+      }
+      setFeedbackDrafts(nextDrafts);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load admin records.');
     } finally {
@@ -186,6 +222,102 @@ export const AdminView: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Failed to remove activity log.');
     }
   };
+
+  const handleDeleteUser = async (target: AdminUserRecord) => {
+    if (!user) return;
+    if (target.email.toLowerCase() === PRIMARY_ADMIN_EMAIL || target.uid === user.uid) {
+      return;
+    }
+    setDeletingUid(target.uid);
+    setError(null);
+    setActionMessage(null);
+    try {
+      await deleteUserByAdmin(user, target.uid);
+      setUsers((prev) => prev.filter((u) => u.uid !== target.uid));
+      setAdminGrants((prev) => prev.filter((g) => g.uid !== target.uid));
+      if (selectedUser?.uid === target.uid) {
+        setSelectedUser(null);
+        setUserDetail(null);
+      }
+      setConfirmDeleteUid(null);
+      setActionMessage(
+        `Removed ${target.displayName} (${target.email}) from directory. They will need to sign in again to access the workspace.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove user from directory.');
+    } finally {
+      setDeletingUid(null);
+    }
+  };
+
+  const handleSaveFeedbackResponse = async (item: FeedbackRecord) => {
+    const draft = feedbackDrafts[item.feedbackId] ?? {
+      status: item.status,
+      adminReply: item.adminReply,
+    };
+    setSavingFeedbackId(item.feedbackId);
+    setError(null);
+    setActionMessage(null);
+    try {
+      await updateFeedbackAsAdmin(item.feedbackId, draft);
+      const trimmedReply = draft.adminReply.trim().slice(0, FEEDBACK_MAX_REPLY);
+      setFeedbackList((prev) =>
+        prev.map((entry) =>
+          entry.feedbackId === item.feedbackId
+            ? {
+                ...entry,
+                status: draft.status,
+                adminReply: trimmedReply,
+                updatedAtMs: Date.now(),
+              }
+            : entry,
+        ),
+      );
+      setFeedbackDrafts((prev) => ({
+        ...prev,
+        [item.feedbackId]: {
+          status: draft.status,
+          adminReply: trimmedReply,
+        },
+      }));
+      setActionMessage(`Updated feedback "${item.subject}" (${draft.status}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update feedback entry.');
+    } finally {
+      setSavingFeedbackId(null);
+    }
+  };
+
+  const handleDeleteFeedback = async (feedbackId: string) => {
+    setDeletingFeedbackId(feedbackId);
+    setError(null);
+    setActionMessage(null);
+    try {
+      await deleteFeedbackEntry(feedbackId);
+      setFeedbackList((prev) => prev.filter((entry) => entry.feedbackId !== feedbackId));
+      setConfirmDeleteFeedbackId(null);
+      setActionMessage('Removed feedback entry.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete feedback entry.');
+    } finally {
+      setDeletingFeedbackId(null);
+    }
+  };
+
+  const filteredFeedback = useMemo(() => {
+    const q = feedbackSearch.trim().toLowerCase();
+    return feedbackList.filter((item) => {
+      if (feedbackStatusFilter !== 'all' && item.status !== feedbackStatusFilter) return false;
+      if (!q) return true;
+      return (
+        item.userName.toLowerCase().includes(q) ||
+        item.userEmail.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q) ||
+        item.message.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+      );
+    });
+  }, [feedbackList, feedbackSearch, feedbackStatusFilter]);
 
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
@@ -339,7 +471,7 @@ export const AdminView: React.FC = () => {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+    <div className="h-full overflow-y-auto p-3.5 pb-20 sm:p-5 sm:pb-6 lg:p-6 space-y-4 sm:space-y-5">
       {/* Header */}
       <header className="rounded-2xl border border-slate-200 dark:border-cyan-500/25 bg-white/95 dark:bg-[#090f24]/90 p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -361,7 +493,7 @@ export const AdminView: React.FC = () => {
             type="button"
             onClick={() => void loadDashboard()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 whitespace-nowrap"
+            className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Refreshing...' : 'Refresh Telemetry'}
@@ -374,6 +506,8 @@ export const AdminView: React.FC = () => {
             [
               { id: 'users', label: `Users & Progress (${users.length})`, icon: Users },
               { id: 'activity', label: `Activity & Login Audit (${activityLogs.length})`, icon: Activity },
+              { id: 'feedback', label: `Feedback (${feedbackList.length})`, icon: MessageSquare },
+              { id: 'snake', label: 'Snake Game', icon: Gamepad2 },
               { id: 'rbac', label: `Admin Roles (${adminGrants.length + 1})`, icon: Shield },
             ] as const
           ).map((t) => {
@@ -384,7 +518,7 @@ export const AdminView: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 ${
+                className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-cyan-600 text-white'
                     : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 hover:border-cyan-500/40'
@@ -482,7 +616,7 @@ export const AdminView: React.FC = () => {
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search name, email, module..."
                   aria-label="Search registered users"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-2 sm:py-1.5 text-xs text-slate-800 dark:text-slate-100 w-full sm:w-60 focus:outline-none focus:border-cyan-500"
+                  className="min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 w-full sm:w-60 focus:outline-none focus:border-cyan-500"
                 />
               </div>
             </div>
@@ -491,8 +625,12 @@ export const AdminView: React.FC = () => {
             <div className="sm:hidden space-y-2.5">
               {filteredUsers.map((u) => {
                 const isPrimary = u.email.toLowerCase() === PRIMARY_ADMIN_EMAIL;
+                const isSelf = u.uid === user.uid;
+                const canRemove = !isPrimary && !isSelf;
                 const adminRole = isTargetAdmin(u);
                 const selected = selectedUser?.uid === u.uid;
+                const confirmingRemove = confirmDeleteUid === u.uid;
+                const removing = deletingUid === u.uid;
                 return (
                   <div
                     key={u.uid}
@@ -502,8 +640,8 @@ export const AdminView: React.FC = () => {
                         : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         {u.photoURL ? (
                           <img
                             src={u.photoURL}
@@ -525,14 +663,48 @@ export const AdminView: React.FC = () => {
                           </div>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => void handleInspectUser(u)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 text-[11px] font-semibold shrink-0"
-                      >
-                        <Eye className="w-3 h-3" />
-                        Inspect
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleInspectUser(u)}
+                          className="min-h-[38px] sm:min-h-0 inline-flex items-center gap-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 text-[11px] font-semibold shrink-0"
+                        >
+                          <Eye className="w-3 h-3" />
+                          Inspect
+                        </button>
+                        {canRemove && (
+                          confirmingRemove ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={removing}
+                                onClick={() => void handleDeleteUser(u)}
+                                className="min-h-[38px] sm:min-h-0 inline-flex items-center gap-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1.5 text-[11px] font-semibold disabled:opacity-50"
+                              >
+                                {removing ? 'Removing...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={removing}
+                                onClick={() => setConfirmDeleteUid(null)}
+                                className="min-h-[38px] sm:min-h-0 rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteUid(u.uid)}
+                              aria-label={`Remove ${u.displayName}`}
+                              className="min-h-[38px] sm:min-h-0 inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 px-2.5 py-1.5 text-[11px] font-semibold"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Remove
+                            </button>
+                          )
+                        )}
+                      </div>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 text-[11px] pt-2 border-t border-slate-200 dark:border-slate-800">
                       <div>
@@ -573,14 +745,18 @@ export const AdminView: React.FC = () => {
                     <th className="py-2.5 pr-3 font-semibold">Logins</th>
                     <th className="py-2.5 pr-3 font-semibold">Last Active</th>
                     <th className="py-2.5 pr-3 font-semibold">Last Login</th>
-                    <th className="py-2.5 text-right font-semibold">Inspect</th>
+                    <th className="py-2.5 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
                   {filteredUsers.map((u) => {
                     const isPrimary = u.email.toLowerCase() === PRIMARY_ADMIN_EMAIL;
+                    const isSelf = u.uid === user.uid;
+                    const canRemove = !isPrimary && !isSelf;
                     const adminRole = isTargetAdmin(u);
                     const selected = selectedUser?.uid === u.uid;
+                    const confirmingRemove = confirmDeleteUid === u.uid;
+                    const removing = deletingUid === u.uid;
                     return (
                       <tr
                         key={u.uid}
@@ -628,14 +804,49 @@ export const AdminView: React.FC = () => {
                           {formatDateTime(u.lastLoginAtMs)}
                         </td>
                         <td className="py-2.5 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => void handleInspectUser(u)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 text-[11px] font-semibold"
-                          >
-                            <Eye className="w-3 h-3" />
-                            Inspect
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleInspectUser(u)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 text-[11px] font-semibold"
+                            >
+                              <Eye className="w-3 h-3" />
+                              Inspect
+                            </button>
+                            {canRemove && (
+                              confirmingRemove ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={removing}
+                                    onClick={() => void handleDeleteUser(u)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50"
+                                  >
+                                    {removing ? 'Removing...' : 'Confirm'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={removing}
+                                    onClick={() => setConfirmDeleteUid(null)}
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteUid(u.uid)}
+                                  aria-label={`Remove ${u.displayName}`}
+                                  title="Remove user from directory"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 px-2.5 py-1 text-[11px] font-semibold"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  Remove
+                                </button>
+                              )
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -897,7 +1108,7 @@ export const AdminView: React.FC = () => {
                   onChange={(e) => setActivitySearch(e.target.value)}
                   placeholder="Filter by user, email, summary..."
                   aria-label="Search activity logs"
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-2 sm:py-1.5 text-xs text-slate-800 dark:text-slate-100 w-full sm:w-56 focus:outline-none focus:border-cyan-500"
+                  className="min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 w-full sm:w-56 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -905,7 +1116,7 @@ export const AdminView: React.FC = () => {
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value as EventFilter)}
                 aria-label="Filter activity event category"
-                className="w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 sm:py-1.5 text-xs text-slate-800 dark:text-slate-100"
+                className="w-full sm:w-auto min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
               >
                 <option value="all">All Events</option>
                 <option value="auth">Logins &amp; Logouts</option>
@@ -923,7 +1134,7 @@ export const AdminView: React.FC = () => {
             <button
               type="button"
               onClick={handleExportActivityCsv}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 whitespace-nowrap"
+              className="self-start sm:self-auto min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 sm:py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/40 whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV ({filteredActivity.length})
@@ -1042,6 +1253,240 @@ export const AdminView: React.FC = () => {
       )}
 
       {/* TAB 3: ADMIN ROLE MANAGEMENT */}
+      {/* TAB 3: LEARNER FEEDBACK INBOX */}
+      {activeTab === 'feedback' && (
+        <div className="rounded-xl border border-slate-200 dark:border-cyan-500/20 bg-white/95 dark:bg-[#090f24]/90 p-3.5 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-cyan-500" />
+                Learner Feedback Inbox
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                {feedbackList.filter((f) => f.status === 'open').length} open ·{' '}
+                {feedbackList.filter((f) => f.status === 'reviewed').length} reviewed ·{' '}
+                {feedbackList.filter((f) => f.status === 'resolved').length} resolved
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-auto">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={feedbackSearch}
+                  onChange={(e) => setFeedbackSearch(e.target.value)}
+                  placeholder="Search user, subject, message..."
+                  aria-label="Search feedback submissions"
+                  className="min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 w-full sm:w-60 focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <select
+                value={feedbackStatusFilter}
+                onChange={(e) =>
+                  setFeedbackStatusFilter(e.target.value as 'all' | FeedbackStatus)
+                }
+                aria-label="Filter feedback by status"
+                className="w-full sm:w-auto min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
+              >
+                <option value="all">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredFeedback.length === 0 ? (
+            <p className="text-center py-8 text-xs text-slate-500 dark:text-slate-400">
+              No feedback submissions match your current filters.
+            </p>
+          ) : (
+            <div className="space-y-3.5">
+              {filteredFeedback.map((item) => {
+                const draft = feedbackDrafts[item.feedbackId] ?? {
+                  status: item.status,
+                  adminReply: item.adminReply,
+                };
+                const saving = savingFeedbackId === item.feedbackId;
+                const deleting = deletingFeedbackId === item.feedbackId;
+                const confirmingDelete = confirmDeleteFeedbackId === item.feedbackId;
+                const hasChanges =
+                  draft.status !== item.status ||
+                  draft.adminReply.trim() !== item.adminReply.trim();
+
+                return (
+                  <article
+                    key={item.feedbackId}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <span className="px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium uppercase text-slate-700 dark:text-slate-300">
+                            {item.category}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-md border font-semibold ${
+                              item.status === 'resolved'
+                                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                : item.status === 'reviewed'
+                                  ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
+                                  : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star
+                                key={s}
+                                className={`w-3 h-3 ${
+                                  s <= item.rating
+                                    ? 'text-amber-400 fill-amber-400'
+                                    : 'text-slate-300 dark:text-slate-700'
+                                }`}
+                              />
+                            ))}
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white break-words">
+                          {item.subject}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {item.userName} ({item.userEmail}) ·{' '}
+                          <span className="tabular-nums">{formatDateTime(item.createdAtMs)}</span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {confirmingDelete ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={deleting}
+                              onClick={() => void handleDeleteFeedback(item.feedbackId)}
+                              className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold disabled:opacity-50"
+                            >
+                              {deleting ? 'Deleting...' : 'Confirm Delete'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deleting}
+                              onClick={() => setConfirmDeleteFeedbackId(null)}
+                              className="px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteFeedbackId(item.feedbackId)}
+                            title="Delete feedback"
+                            aria-label={`Delete feedback ${item.subject}`}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words leading-relaxed bg-white/70 dark:bg-[#070b1a]/80 rounded-lg border border-slate-200 dark:border-slate-800 p-3">
+                      {item.message}
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-1">
+                      <div className="md:col-span-3 space-y-1">
+                        <label
+                          htmlFor={`fb-status-${item.feedbackId}`}
+                          className="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                        >
+                          Status
+                        </label>
+                        <select
+                          id={`fb-status-${item.feedbackId}`}
+                          value={draft.status}
+                          onChange={(e) =>
+                            setFeedbackDrafts((prev) => {
+                              const current = prev[item.feedbackId] ?? {
+                                status: item.status,
+                                adminReply: item.adminReply,
+                              };
+                              return {
+                                ...prev,
+                                [item.feedbackId]: {
+                                  ...current,
+                                  status: e.target.value as FeedbackStatus,
+                                },
+                              };
+                            })
+                          }
+                          className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100"
+                        >
+                          <option value="open">Open</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="resolved">Resolved</option>
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-7 space-y-1">
+                        <label
+                          htmlFor={`fb-reply-${item.feedbackId}`}
+                          className="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                        >
+                          Admin Reply (visible to learner)
+                        </label>
+                        <input
+                          id={`fb-reply-${item.feedbackId}`}
+                          type="text"
+                          maxLength={FEEDBACK_MAX_REPLY}
+                          value={draft.adminReply}
+                          onChange={(e) =>
+                            setFeedbackDrafts((prev) => {
+                              const current = prev[item.feedbackId] ?? {
+                                status: item.status,
+                                adminReply: item.adminReply,
+                              };
+                              return {
+                                ...prev,
+                                [item.feedbackId]: {
+                                  ...current,
+                                  adminReply: e.target.value,
+                                },
+                              };
+                            })
+                          }
+                          placeholder="Write a helpful response..."
+                          className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <button
+                          type="button"
+                          disabled={saving || !hasChanges}
+                          onClick={() => void handleSaveFeedbackResponse(item)}
+                          className="w-full min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-2 text-xs font-semibold disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {saving ? 'Saving...' : 'Save Reply'}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: ADMIN SNAKE GAME */}
+      {activeTab === 'snake' && <AdminSnakeGame userId={user.uid} />}
+
+      {/* TAB 5: ADMIN ROLE MANAGEMENT */}
       {activeTab === 'rbac' && (
         <div className="rounded-xl border border-slate-200 dark:border-cyan-500/20 bg-white/95 dark:bg-[#090f24]/90 p-5 space-y-4">
           <div>
@@ -1083,7 +1528,7 @@ export const AdminView: React.FC = () => {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleToggleAdminRole(u)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                      className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
                         hasGrant
                           ? 'border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
                           : 'bg-cyan-600 hover:bg-cyan-500 text-white'

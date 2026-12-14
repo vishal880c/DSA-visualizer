@@ -11,8 +11,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import type { ModuleId } from '../../types/dsa';
-import type { McqTopicId, VisualizerRef } from '../../types/mcq';
+import type { McqTopicId } from '../../types/mcq';
 import type {
   CodingPlatformName,
   CodingProblem,
@@ -33,7 +32,6 @@ interface CodingProblemsViewProps {
   progress: CodingProblemsProgress;
   onUpdateProgress: React.Dispatch<React.SetStateAction<CodingProblemsProgress>>;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (moduleId: ModuleId, subOp?: string) => void;
 }
 
 const PAGE_SIZE = 16;
@@ -57,7 +55,6 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
   progress,
   onUpdateProgress,
   onOpenNote,
-  onOpenVisualizer,
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<'all' | McqTopicId>('all');
   const [selectedCompany, setSelectedCompany] = useState<'all' | ProblemCompanyTag>('all');
@@ -193,7 +190,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
     : 0;
 
   return (
-    <div className="h-full overflow-y-auto p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+    <div className="h-full overflow-y-auto p-3.5 pb-20 sm:p-5 sm:pb-6 lg:p-6 space-y-4 sm:space-y-5">
       {/* Header & KPI Overview */}
       <section className="rounded-2xl border border-slate-200 dark:border-cyan-500/25 bg-white/95 dark:bg-[#090f24]/90 p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -337,7 +334,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                 setPage(1);
               }}
               placeholder="Search problem, pattern, LC #, company..."
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500"
+              className="w-full min-h-[42px] sm:min-h-0 pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500"
             />
           </div>
 
@@ -349,7 +346,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               setSelectedTopic(e.target.value as 'all' | McqTopicId);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+            className="min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">All 16 Topics ({ALL_CODING_PROBLEMS.length})</option>
             {MCQ_TOPICS.map((t) => (
@@ -367,7 +364,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               setSelectedCompany(e.target.value as 'all' | ProblemCompanyTag);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+            className="min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">All Companies</option>
             {PROBLEM_COMPANIES.map((c) => (
@@ -385,7 +382,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               setSelectedPlatform(e.target.value as 'all' | CodingPlatformName);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+            className="min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">All Platforms</option>
             {PROBLEM_PLATFORMS.map((p) => (
@@ -403,7 +400,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               setSelectedDifficulty(e.target.value as 'all' | ProblemDifficulty);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
+            className="min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">All Difficulties</option>
             <option value="Easy">Easy</option>
@@ -413,7 +410,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5">
             {(['all', 'unsolved', 'solved', 'bookmarked'] as const).map((st) => (
               <button
                 key={st}
@@ -422,7 +419,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                   setStatusFilter(st);
                   setPage(1);
                 }}
-                className={`px-3 py-1 rounded-lg text-xs font-medium capitalize border transition-colors ${
+                className={`min-h-[40px] sm:min-h-0 px-3 py-1 rounded-lg text-xs font-medium capitalize border transition-colors whitespace-nowrap shrink-0 ${
                   statusFilter === st
                     ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
                     : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -548,7 +545,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                   </div>
 
                   {/* Right: platform links + bookmark + solution drawer CTA */}
-                  <div className="flex flex-wrap items-center gap-2 lg:justify-end shrink-0 pl-0">
+                  <div className="flex flex-wrap items-center gap-2 lg:justify-end pl-0">
                     {prob.platforms.map((pl) => (
                       <a
                         key={`${prob.id}-${pl.name}-${pl.code}`}
@@ -556,7 +553,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         title={`Solve on ${pl.name}`}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors whitespace-nowrap ${PLATFORM_SHORT_BADGE[pl.name]}`}
+                        className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors whitespace-nowrap ${PLATFORM_SHORT_BADGE[pl.name]}`}
                       >
                         <span>{pl.code}</span>
                         <ExternalLink className="w-3 h-3 opacity-80" />
@@ -567,7 +564,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                       type="button"
                       onClick={() => toggleBookmark(prob.id)}
                       aria-label={saved ? 'Remove bookmark' : 'Bookmark problem'}
-                      className={`p-1.5 rounded-lg border transition-colors ${
+                      className={`min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 rounded-lg border transition-colors ${
                         saved
                           ? 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-300'
                           : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'
@@ -579,7 +576,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveProblem(prob)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition-colors whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition-colors whitespace-nowrap"
                     >
                       Hints &amp; Solution
                     </button>
@@ -602,7 +599,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 disabled:opacity-40"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 disabled:opacity-40"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               Prev
@@ -611,7 +608,7 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 disabled:opacity-40"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 disabled:opacity-40"
             >
               Next
               <ChevronRight className="w-3.5 h-3.5" />
@@ -628,7 +625,6 @@ export const CodingProblemsView: React.FC<CodingProblemsViewProps> = ({
         onToggleSolved={toggleSolved}
         onToggleBookmark={toggleBookmark}
         onOpenNote={onOpenNote}
-        onOpenVisualizer={(vis: VisualizerRef) => onOpenVisualizer(vis.moduleId, vis.subOp)}
       />
     </div>
   );

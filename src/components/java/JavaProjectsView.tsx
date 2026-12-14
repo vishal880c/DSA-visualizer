@@ -99,7 +99,7 @@ export const JavaProjectsView: React.FC<JavaProjectsViewProps> = ({
                     project.expectedOutput,
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5" />
                 Load in Playground

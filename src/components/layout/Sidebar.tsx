@@ -2,19 +2,19 @@ import React from 'react';
 import {
   LayoutDashboard,
   BookOpen,
-  Boxes,
-  Layers,
-  ArrowRightLeft,
-  GitCommitHorizontal,
-  Network,
-  BarChart3,
-  Search,
   ClipboardCheck,
   Terminal,
   GraduationCap,
+  Layers,
   TerminalSquare,
+  SquareTerminal,
+  FileCode2,
+  Cpu,
   Bot,
   ShieldCheck,
+  Mail,
+  FolderOpen,
+  Flame,
   Settings,
   X,
 } from 'lucide-react';
@@ -33,16 +33,16 @@ const NAV_ITEMS: Array<{ id: ModuleId; label: string; icon: React.ComponentType<
   { id: 'notes', label: 'Learning Notes', icon: BookOpen },
   { id: 'placement', label: 'Placement MCQs', icon: ClipboardCheck },
   { id: 'problems', label: 'Coding Problems', icon: Terminal },
+  { id: 'logic-questions', label: 'Logic Questions', icon: FolderOpen },
+  { id: 'dsa-5000', label: '5,000 DSA Bank', icon: Flame },
   { id: 'java-course', label: 'Java Full Course', icon: GraduationCap },
   { id: 'python-course', label: 'Python Full Course', icon: TerminalSquare },
+  { id: 'spring-boot-course', label: 'Spring Boot Full Course', icon: Layers },
+  { id: 'javascript-course', label: 'JS Full Course', icon: FileCode2 },
+  { id: 'cpp-course', label: 'C++ Full Course', icon: Cpu },
+  { id: 'terminal', label: 'Code Terminal', icon: SquareTerminal },
   { id: 'chatbot', label: 'AI Chatbot', icon: Bot },
-  { id: 'arrays', label: 'Arrays', icon: Boxes },
-  { id: 'stack', label: 'Stack', icon: Layers },
-  { id: 'queue', label: 'Queue', icon: ArrowRightLeft },
-  { id: 'linked-list', label: 'Linked List', icon: GitCommitHorizontal },
-  { id: 'trees', label: 'Trees', icon: Network },
-  { id: 'sorting', label: 'Sorting', icon: BarChart3 },
-  { id: 'searching', label: 'Searching', icon: Search },
+  { id: 'contact', label: 'Contact Me', icon: Mail },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -108,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800/80 px-2 space-y-1.5">
         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-          3D WebGL Engine · Synchronized Java &amp; Python Step Debugger
+          Notes · C++, Java, Python, JS &amp; Spring Boot · Compiler &amp; Prep
         </p>
         <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
           made by <span className="text-cyan-600 dark:text-cyan-400">@vishal</span>😁

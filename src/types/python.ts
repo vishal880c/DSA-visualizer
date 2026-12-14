@@ -1,5 +1,3 @@
-import type { ModuleId } from './dsa';
-
 export type PythonLevel = 'beginner' | 'intermediate' | 'advanced';
 
 export type PythonModuleId =
@@ -159,10 +157,7 @@ export interface PythonInterviewEntry {
 export interface PythonDsaTopic {
   id: string;
   title: string;
-  visualizerModuleId: Extract<
-    ModuleId,
-    'arrays' | 'stack' | 'queue' | 'linked-list' | 'trees' | 'sorting' | 'searching'
-  >;
+  visualizerModuleId?: string;
   visualizerSubOp?: string;
   tagline: string;
   howPythonImplementsIt: string;

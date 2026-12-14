@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Code2, Sparkles } from 'lucide-react';
 import type {
   AppSettings,
-  CodeLanguage,
   LearningStats,
   ModuleId,
   SearchableEntry,
@@ -10,13 +8,25 @@ import type {
 import type { NotesProgress } from './types/notes';
 import type { McqUserProgress } from './types/mcq';
 import type { CodingProblemsProgress } from './types/problems';
+import type { LogicQuestion, LogicQuestionsProgress } from './types/logicQuestions';
 import type { JavaCourseProgress } from './types/java';
 import type { PythonCourseProgress } from './types/python';
+import type { SpringBootCourseProgress } from './types/springBoot';
+import type { JsCourseProgress } from './types/javascript';
+import type { CppCourseProgress } from './types/cpp';
+import type { Dsa5000Progress } from './types/dsa5000';
 import { loadMcqProgress, saveMcqProgress } from './data/mcq/loader';
 import { loadProblemsProgress, saveProblemsProgress } from './data/problems';
+import { loadLogicQuestionsProgress, saveLogicQuestionsProgress } from './data/logicQuestions';
+import { loadDsa5000Progress, saveDsa5000Progress } from './data/dsa5000';
 import { loadLocalJavaProgress, saveLocalJavaProgress } from './data/java/mcqs/helpers';
 import { loadLocalPythonProgress, saveLocalPythonProgress } from './data/python/mcqs/helpers';
+import { loadLocalSpringBootProgress, saveLocalSpringBootProgress } from './data/springBoot';
+import { loadLocalJsCourseProgress, saveLocalJsCourseProgress } from './data/javascript';
+import { loadLocalCppCourseProgress, saveLocalCppCourseProgress } from './data/cpp';
 import { useAuth } from './contexts/AuthContext';
+import { LoginGate } from './components/auth/LoginGate';
+import { AuthSuccessToast } from './components/auth/AuthSuccessToast';
 import {
   ensureAndSyncUserProfile,
   loadAndMergeCloudProgress,
@@ -30,52 +40,43 @@ import {
   writePythonProgressToCloud,
 } from './services/userSync';
 import { logUserActivity } from './services/adminService';
-import type { ArrayOperation } from './algorithms/arrayEngine';
-import type { SortingAlgorithm } from './algorithms/sortingEngine';
-import type { SearchAlgorithm } from './algorithms/searchingEngine';
 import { TopNav } from './components/layout/TopNav';
 import { Sidebar } from './components/layout/Sidebar';
-import { BottomControls } from './components/layout/BottomControls';
-import {
-  RightInspector,
-  type InspectorPayload,
-  type InspectorTab,
-} from './components/panels/RightInspector';
 import { DashboardView } from './components/views/DashboardView';
 import { SettingsView } from './components/views/SettingsView';
+import { ContactView } from './components/views/ContactView';
 import { NotesView } from './components/notes/NotesView';
 import { PlacementPrepView } from './components/mcq/PlacementPrepView';
 import { CodingProblemsView } from './components/problems/CodingProblemsView';
+import { LogicQuestionsView } from './components/logicQuestions/LogicQuestionsView';
+import { Dsa5000View } from './components/dsa5000/Dsa5000View';
 import { JavaCourseView } from './components/java/JavaCourseView';
 import { PythonCourseView } from './components/python/PythonCourseView';
+import { SpringBootCourseView } from './components/springBoot/SpringBootCourseView';
+import { JavaScriptCourseView } from './components/javascript/JavaScriptCourseView';
+import { CppCourseView } from './components/cpp/CppCourseView';
+import { CodeTerminalView, type TerminalChallengePrompt } from './components/terminal/CodeTerminalView';
 import { ChatbotView } from './components/chat/ChatbotView';
 import { FloatingChatWidget } from './components/chat/FloatingChatWidget';
 import { AdminView } from './components/admin/AdminView';
 import type { ChatSession } from './types/chat';
 import { loadChatSessions, saveChatSessions } from './services/chatService';
-import { ArrayVisualizer } from './components/visualizers/ArrayVisualizer';
-import { StackVisualizer } from './components/visualizers/StackVisualizer';
-import { QueueVisualizer } from './components/visualizers/QueueVisualizer';
-import { LinkedListVisualizer } from './components/visualizers/LinkedListVisualizer';
-import { TreeVisualizer } from './components/visualizers/TreeVisualizer';
-import { SortingVisualizer } from './components/visualizers/SortingVisualizer';
-import { SearchingVisualizer } from './components/visualizers/SearchingVisualizer';
 
 const VALID_MODULES: ModuleId[] = [
   'dashboard',
   'notes',
   'placement',
   'problems',
+  'logic-questions',
+  'dsa-5000',
   'java-course',
   'python-course',
+  'spring-boot-course',
+  'javascript-course',
+  'cpp-course',
+  'terminal',
   'chatbot',
-  'arrays',
-  'stack',
-  'queue',
-  'linked-list',
-  'trees',
-  'sorting',
-  'searching',
+  'contact',
   'admin',
   'settings',
 ];
@@ -107,11 +108,34 @@ const DEFAULT_NOTES_PROGRESS: NotesProgress = {
   mcqScores: {},
 };
 
-function loadStored<T>(key: string, fallback: T): T {
+function loadStored<T extends object>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    return { ...fallback, ...JSON.parse(raw) };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return fallback;
+    }
+    const fallbackRecord = fallback as Record<string, unknown>;
+    const merged: Record<string, unknown> = {
+      ...fallbackRecord,
+      ...(parsed as Record<string, unknown>),
+    };
+    for (const k of Object.keys(fallbackRecord)) {
+      const defVal = fallbackRecord[k];
+      const curVal = merged[k];
+      if (Array.isArray(defVal) && !Array.isArray(curVal)) {
+        merged[k] = defVal;
+      } else if (
+        defVal !== null &&
+        typeof defVal === 'object' &&
+        !Array.isArray(defVal) &&
+        (!curVal || typeof curVal !== 'object' || Array.isArray(curVal))
+      ) {
+        merged[k] = defVal;
+      }
+    }
+    return merged as T;
   } catch {
     return fallback;
   }
@@ -126,7 +150,44 @@ export default function App() {
       return true;
     }
   });
+  const { user, authReady } = useAuth();
 
+  // Sync theme class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) root.classList.add('dark');
+    else root.classList.remove('dark');
+    try {
+      localStorage.setItem('dsa_theme', isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
+
+  const handleToggleTheme = useCallback(() => {
+    setIsDark((d) => !d);
+  }, []);
+
+  if (!authReady || !user) {
+    return <LoginGate isDark={isDark} onToggleTheme={handleToggleTheme} />;
+  }
+
+  return (
+    <AuthenticatedWorkspace
+      key={user.uid}
+      isDark={isDark}
+      onToggleTheme={handleToggleTheme}
+    />
+  );
+}
+
+interface AuthenticatedWorkspaceProps {
+  isDark: boolean;
+  onToggleTheme: () => void;
+}
+
+function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspaceProps) {
+  const { user, authReady, loginNotice, dismissLoginNotice } = useAuth();
   const [settings, setSettings] = useState<AppSettings>(() =>
     loadStored('dsa_visualizer_settings', DEFAULT_SETTINGS),
   );
@@ -140,11 +201,26 @@ export default function App() {
   const [problemsProgress, setProblemsProgress] = useState<CodingProblemsProgress>(() =>
     loadProblemsProgress(),
   );
+  const [logicProgress, setLogicProgress] = useState<LogicQuestionsProgress>(() =>
+    loadLogicQuestionsProgress(user?.uid),
+  );
+  const [dsa5000Progress, setDsa5000Progress] = useState<Dsa5000Progress>(() =>
+    loadDsa5000Progress(user?.uid),
+  );
   const [javaProgress, setJavaProgress] = useState<JavaCourseProgress>(() =>
     loadLocalJavaProgress(),
   );
   const [pythonProgress, setPythonProgress] = useState<PythonCourseProgress>(() =>
     loadLocalPythonProgress(),
+  );
+  const [springBootProgress, setSpringBootProgress] = useState<SpringBootCourseProgress>(() =>
+    loadLocalSpringBootProgress(user?.uid),
+  );
+  const [jsCourseProgress, setJsCourseProgress] = useState<JsCourseProgress>(() =>
+    loadLocalJsCourseProgress(user?.uid),
+  );
+  const [cppCourseProgress, setCppCourseProgress] = useState<CppCourseProgress>(() =>
+    loadLocalCppCourseProgress(user?.uid),
   );
   const [chatSessions, setChatSessions] = useState<ChatSession[]>(() => loadChatSessions());
   const [activeChatSessionId, setActiveChatSessionId] = useState<string>(
@@ -153,24 +229,12 @@ export default function App() {
 
   const [activeModule, setActiveModule] = useState<ModuleId>(() => getModuleFromHash());
   const [pendingSubOp, setPendingSubOp] = useState<string | undefined>(undefined);
-
+  const [terminalChallenge, setTerminalChallenge] = useState<TerminalChallengePrompt | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
-  const [requestedTab, setRequestedTab] = useState<InspectorTab>('code');
-  const [requestedTabSeq, setRequestedTabSeq] = useState(0);
 
-  // Playback state shared across active visualizer & dashboard preview
-  const [totalSteps, setTotalSteps] = useState(1);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState<number>(settings.defaultSpeed);
-  const [language, setLanguage] = useState<CodeLanguage>(settings.defaultLanguage);
-
-  const [inspectorPayload, setInspectorPayload] = useState<InspectorPayload | null>(null);
-
-  const { user, authReady } = useAuth();
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const syncedUidRef = useRef<string | null>(null);
+  const lastRedirectedLoginAtRef = useRef<number | null>(null);
   const lastUploadedMockIdRef = useRef<string | null>(mcqProgress.mockHistory[0]?.id ?? null);
   const skipSettingsSyncRef = useRef(false);
   const skipProgressSyncRef = useRef(false);
@@ -189,7 +253,6 @@ export default function App() {
   const activeModuleRef = useRef(activeModule);
   activeModuleRef.current = activeModule;
   const lastLoggedModuleRef = useRef<ModuleId | null>(null);
-  const lastVizLogAtRef = useRef<number>(0);
   const prevSolvedProblemsRef = useRef<Set<string>>(new Set(problemsProgress.solvedProblemIds));
   const prevJavaSnapshotRef = useRef({
     completedModules: new Set(javaProgress.completedModuleIds),
@@ -202,29 +265,28 @@ export default function App() {
     quizAnswered: pythonProgress.quizTotalAnswered,
   });
 
+  // Redirect user to the Dashboard upon explicit Google sign-in
+  useEffect(() => {
+    if (!loginNotice) return;
+    if (lastRedirectedLoginAtRef.current === loginNotice.at) return;
+    lastRedirectedLoginAtRef.current = loginNotice.at;
+    setActiveModule('dashboard');
+    setPendingSubOp(undefined);
+    if (typeof window !== 'undefined' && window.location.hash !== '#dashboard') {
+      window.location.hash = '#dashboard';
+    }
+  }, [loginNotice]);
+
   // Sync URL hash for browser Back/Forward navigation
   useEffect(() => {
     const onHashChange = () => {
       const target = getModuleFromHash();
       setActiveModule(target);
-      setIsPlaying(false);
-      setCurrentStepIndex(0);
+      setPendingSubOp(undefined);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
-
-  // Sync theme class on <html>
-  useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) root.classList.add('dark');
-    else root.classList.remove('dark');
-    try {
-      localStorage.setItem('dsa_theme', isDark ? 'dark' : 'light');
-    } catch {
-      // ignore storage errors
-    }
-  }, [isDark]);
 
   // Persist settings & stats
   useEffect(() => {
@@ -260,12 +322,32 @@ export default function App() {
   }, [problemsProgress]);
 
   useEffect(() => {
+    saveLogicQuestionsProgress(logicProgress, user?.uid);
+  }, [logicProgress, user?.uid]);
+
+  useEffect(() => {
+    saveDsa5000Progress(dsa5000Progress, user?.uid);
+  }, [dsa5000Progress, user?.uid]);
+
+  useEffect(() => {
     saveLocalJavaProgress(javaProgress);
   }, [javaProgress]);
 
   useEffect(() => {
     saveLocalPythonProgress(pythonProgress);
   }, [pythonProgress]);
+
+  useEffect(() => {
+    saveLocalSpringBootProgress(springBootProgress, user?.uid);
+  }, [springBootProgress, user?.uid]);
+
+  useEffect(() => {
+    saveLocalJsCourseProgress(jsCourseProgress, user?.uid);
+  }, [jsCourseProgress, user?.uid]);
+
+  useEffect(() => {
+    saveLocalCppCourseProgress(cppCourseProgress, user?.uid);
+  }, [cppCourseProgress, user?.uid]);
 
   useEffect(() => {
     saveChatSessions(chatSessions);
@@ -288,8 +370,6 @@ export default function App() {
         if (cancelled) return;
         skipSettingsSyncRef.current = true;
         setSettings(mergedSettings);
-        setLanguage(mergedSettings.defaultLanguage);
-        setSpeed(mergedSettings.defaultSpeed);
 
         const merged = await loadAndMergeCloudProgress(user, latestProgressBundleRef.current);
         if (cancelled) return;
@@ -553,50 +633,12 @@ export default function App() {
     pythonProgress.quizTotalAnswered,
   ]);
 
-  // Auto-advance playback timer
-  useEffect(() => {
-    if (!isPlaying) return;
-    if (currentStepIndex >= totalSteps - 1) {
-      setIsPlaying(false);
-      return;
-    }
-    const intervalMs = Math.max(180, Math.round(920 / speed));
-    const timer = window.setTimeout(() => {
-      setCurrentStepIndex((prev) => {
-        if (prev + 1 >= totalSteps - 1) {
-          setIsPlaying(false);
-        }
-        return Math.min(prev + 1, totalSteps - 1);
-      });
-    }, intervalMs);
-    return () => window.clearTimeout(timer);
-  }, [isPlaying, currentStepIndex, totalSteps, speed]);
-
   const handleSelectModule = useCallback(
     (id: ModuleId, subOp?: string) => {
       setActiveModule(id);
       setPendingSubOp(subOp);
-      setIsPlaying(false);
-      setCurrentStepIndex(0);
-      setTotalSteps(1);
       if (typeof window !== 'undefined' && window.location.hash !== `#${id}`) {
         window.location.hash = `#${id}`;
-      }
-      if (
-        id !== 'dashboard' &&
-        id !== 'settings' &&
-        id !== 'admin' &&
-        id !== 'notes' &&
-        id !== 'placement' &&
-        id !== 'problems' &&
-        id !== 'java-course' &&
-        id !== 'python-course'
-      ) {
-        setStats((prev) =>
-          prev.modulesExplored.includes(id)
-            ? prev
-            : { ...prev, modulesExplored: [...prev.modulesExplored, id] },
-        );
       }
       if (user && syncedUidRef.current === user.uid && id !== lastLoggedModuleRef.current) {
         lastLoggedModuleRef.current = id;
@@ -619,47 +661,8 @@ export default function App() {
     [handleSelectModule],
   );
 
-  const handleStepsReady = useCallback((total: number, autoPlay: boolean) => {
-    setTotalSteps(Math.max(1, total));
-    setCurrentStepIndex(0);
-    setIsPlaying(autoPlay && total > 1);
-  }, []);
-
-  const handleSeekStep = useCallback(
-    (idx: number) => {
-      setIsPlaying(false);
-      setCurrentStepIndex(Math.max(0, Math.min(idx, Math.max(0, totalSteps - 1))));
-    },
-    [totalSteps],
-  );
-
-  const handleOperationExecuted = useCallback(() => {
-    setStats((prev) => ({ ...prev, operationsRun: prev.operationsRun + 1 }));
-    if (user && syncedUidRef.current === user.uid) {
-      const now = Date.now();
-      if (now - lastVizLogAtRef.current >= 15000) {
-        lastVizLogAtRef.current = now;
-        void logUserActivity(user, {
-          eventType: 'visualizer_op',
-          module: activeModuleRef.current,
-          summary: `Executed step animation in ${activeModuleRef.current}`,
-        }).catch(() => {});
-      }
-    }
-  }, [user]);
-
-  const handleQuizAnswered = useCallback((isCorrect: boolean) => {
-    setStats((prev) => ({
-      ...prev,
-      quizzesAnswered: prev.quizzesAnswered + 1,
-      quizzesCorrect: prev.quizzesCorrect + (isCorrect ? 1 : 0),
-    }));
-  }, []);
-
   const handleUpdateSettings = useCallback((partial: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...partial }));
-    if (partial.defaultLanguage) setLanguage(partial.defaultLanguage);
-    if (partial.defaultSpeed !== undefined) setSpeed(partial.defaultSpeed);
   }, []);
 
   const handleToggleNoteCompleted = useCallback(
@@ -717,53 +720,57 @@ export default function App() {
   }, []);
 
   const handleOpenAiTutor = useCallback(() => {
-    if (
-      activeModule === 'settings' ||
-      activeModule === 'admin' ||
-      activeModule === 'notes' ||
-      activeModule === 'placement' ||
-      activeModule === 'problems' ||
-      activeModule === 'java-course' ||
-      activeModule === 'python-course' ||
-      activeModule === 'chatbot'
-    ) {
-      handleSelectModule('dashboard');
-    }
-    setRequestedTab('ai');
-    setRequestedTabSeq((s) => s + 1);
-    setMobileInspectorOpen(true);
-  }, [activeModule, handleSelectModule]);
+    handleSelectModule('chatbot');
+  }, [handleSelectModule]);
 
-  const isVisualizerModule =
-    activeModule !== 'dashboard' &&
-    activeModule !== 'settings' &&
-    activeModule !== 'admin' &&
-    activeModule !== 'notes' &&
-    activeModule !== 'placement' &&
-    activeModule !== 'problems' &&
-    activeModule !== 'java-course' &&
-    activeModule !== 'python-course' &&
-    activeModule !== 'chatbot';
-  const showWorkspacePanels =
-    activeModule !== 'settings' &&
-    activeModule !== 'admin' &&
-    activeModule !== 'notes' &&
-    activeModule !== 'placement' &&
-    activeModule !== 'problems' &&
-    activeModule !== 'java-course' &&
-    activeModule !== 'python-course' &&
-    activeModule !== 'chatbot';
+  const handleSolveLogicQuestionInTerminal = useCallback(
+    (question: LogicQuestion) => {
+      setTerminalChallenge((prev) => ({
+        id: question.id,
+        title: question.prompt,
+        subtitle: `Phase ${question.phaseNumber}: ${question.phaseTitle} · Level ${question.levelNumber}: ${question.levelTitle} (Q${question.questionNumber})`,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+      handleSelectModule('terminal');
+    },
+    [handleSelectModule],
+  );
+
+  const handleOpenDsa5000InTerminal = useCallback(
+    (payload: {
+      id: string;
+      title: string;
+      subtitle: string;
+      language: 'java' | 'cpp' | 'python' | 'js';
+      code: string;
+    }) => {
+      setTerminalChallenge((prev) => ({
+        id: payload.id,
+        title: payload.title,
+        subtitle: payload.subtitle,
+        language: payload.language,
+        code: payload.code,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+      handleSelectModule('terminal');
+    },
+    [handleSelectModule],
+  );
 
   return (
     <div className="h-dvh w-full max-w-[100vw] flex flex-col overflow-hidden bg-slate-50 dark:bg-[#050816] text-slate-900 dark:text-slate-100">
+      <AuthSuccessToast notice={loginNotice} onDismiss={dismissLoginNotice} />
+
       <TopNav
         isDark={isDark}
-        onToggleTheme={() => setIsDark((d) => !d)}
+        onToggleTheme={onToggleTheme}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onSelectSearchResult={handleSearchResult}
         onNavigateModule={(id) => handleSelectModule(id)}
         onOpenAiTutor={handleOpenAiTutor}
         stats={stats}
+        notesCompleted={notesProgress.completedIds.length}
+        problemsSolved={problemsProgress.solvedProblemIds.length}
         onResetStats={() => setStats(DEFAULT_STATS)}
         cloudSyncing={cloudSyncing}
       />
@@ -780,25 +787,29 @@ export default function App() {
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
           {activeModule === 'dashboard' && (
             <DashboardView
-              isDark={isDark}
-              settings={settings}
               onSelectModule={(id) => handleSelectModule(id)}
               stats={stats}
-              onInspectorUpdate={setInspectorPayload}
-              onStepsReady={handleStepsReady}
-              currentStepIndex={currentStepIndex}
-              onSeekStep={handleSeekStep}
-              onOpenMobileInspector={() => setMobileInspectorOpen(true)}
+              notesCompleted={notesProgress.completedIds.length}
+              problemsSolved={problemsProgress.solvedProblemIds.length}
+              logicSolved={logicProgress.solvedIds.length}
+              dsa5000Solved={dsa5000Progress.solvedIds.length}
+              javaModulesDone={javaProgress.completedModuleIds.length}
+              pythonModulesDone={pythonProgress.completedModuleIds.length}
+              springBootChaptersDone={springBootProgress.completedChapterIds.length}
+              jsChaptersDone={jsCourseProgress.completedChapterIds.length}
+              cppChaptersDone={cppCourseProgress.completedChapterIds.length}
             />
           )}
 
           {activeModule === 'settings' && (
             <SettingsView
               isDark={isDark}
-              onToggleTheme={() => setIsDark((d) => !d)}
+              onToggleTheme={onToggleTheme}
               settings={settings}
               onUpdateSettings={handleUpdateSettings}
               stats={stats}
+              notesCompleted={notesProgress.completedIds.length}
+              problemsSolved={problemsProgress.solvedProblemIds.length}
               onResetStats={() => setStats(DEFAULT_STATS)}
               cloudSyncing={cloudSyncing}
             />
@@ -812,7 +823,6 @@ export default function App() {
               onToggleBookmark={handleToggleNoteBookmark}
               onSelectTopic={handleSelectNoteTopic}
               onSaveMcqScore={handleSaveNoteMcqScore}
-              onOpenVisualizer={(moduleId, subOp) => handleSelectModule(moduleId, subOp)}
             />
           )}
 
@@ -821,7 +831,6 @@ export default function App() {
               progress={mcqProgress}
               onUpdateProgress={setMcqProgress}
               onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
-              onOpenVisualizer={(moduleId, subOp) => handleSelectModule(moduleId, subOp)}
               onRecordPracticeAnswers={handleRecordMcqPractice}
             />
           )}
@@ -831,7 +840,22 @@ export default function App() {
               progress={problemsProgress}
               onUpdateProgress={setProblemsProgress}
               onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
-              onOpenVisualizer={(moduleId, subOp) => handleSelectModule(moduleId, subOp)}
+            />
+          )}
+
+          {activeModule === 'logic-questions' && (
+            <LogicQuestionsView
+              progress={logicProgress}
+              onUpdateProgress={setLogicProgress}
+              onSolveInTerminal={handleSolveLogicQuestionInTerminal}
+            />
+          )}
+
+          {activeModule === 'dsa-5000' && (
+            <Dsa5000View
+              progress={dsa5000Progress}
+              onUpdateProgress={setDsa5000Progress}
+              onOpenInTerminal={handleOpenDsa5000InTerminal}
             />
           )}
 
@@ -839,6 +863,7 @@ export default function App() {
             <JavaCourseView
               progress={javaProgress}
               onUpdateProgress={setJavaProgress}
+              initialSubOp={pendingSubOp}
             />
           )}
 
@@ -846,9 +871,35 @@ export default function App() {
             <PythonCourseView
               progress={pythonProgress}
               onUpdateProgress={setPythonProgress}
-              onOpenVisualizer={(moduleId, subOp) => handleSelectModule(moduleId, subOp)}
+              initialSubOp={pendingSubOp}
             />
           )}
+
+          {activeModule === 'spring-boot-course' && (
+            <SpringBootCourseView
+              progress={springBootProgress}
+              onUpdateProgress={setSpringBootProgress}
+              initialChapterId={pendingSubOp}
+            />
+          )}
+
+          {activeModule === 'javascript-course' && (
+            <JavaScriptCourseView
+              progress={jsCourseProgress}
+              onUpdateProgress={setJsCourseProgress}
+              initialChapterId={pendingSubOp}
+            />
+          )}
+
+          {activeModule === 'cpp-course' && (
+            <CppCourseView
+              progress={cppCourseProgress}
+              onUpdateProgress={setCppCourseProgress}
+              initialChapterId={pendingSubOp}
+            />
+          )}
+
+          {activeModule === 'terminal' && <CodeTerminalView initialChallenge={terminalChallenge} />}
 
           {activeModule === 'chatbot' && (
             <ChatbotView
@@ -856,166 +907,15 @@ export default function App() {
               activeSessionId={activeChatSessionId}
               onSelectSession={setActiveChatSessionId}
               onUpdateSessions={setChatSessions}
-              activeContextLabel={inspectorPayload?.moduleName}
+              activeContextLabel="DSA Learning Hub"
             />
           )}
 
+          {activeModule === 'contact' && <ContactView />}
+
           {activeModule === 'admin' && <AdminView />}
-
-          {isVisualizerModule && (
-            <div className="flex-1 min-h-0 flex flex-col p-2.5 sm:p-4 gap-2.5 sm:gap-3 overflow-y-auto xl:overflow-hidden">
-              {/* Compact mobile/tablet inspector buttons */}
-              <div className="flex items-center justify-between gap-2 xl:hidden shrink-0">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-                  {inspectorPayload?.moduleName ?? 'Visualizer'} · {inspectorPayload?.operationName ?? ''}
-                </span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRequestedTab('code');
-                      setRequestedTabSeq((s) => s + 1);
-                      setMobileInspectorOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-300"
-                  >
-                    <Code2 className="w-3.5 h-3.5" />
-                    Code
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleOpenAiTutor}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    AI Tutor
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 min-h-[380px] xl:min-h-0 flex flex-col">
-                {activeModule === 'arrays' && (
-                  <ArrayVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    initialOperation={pendingSubOp as ArrayOperation | undefined}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'stack' && (
-                  <StackVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'queue' && (
-                  <QueueVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'linked-list' && (
-                  <LinkedListVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'trees' && (
-                  <TreeVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'sorting' && (
-                  <SortingVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    initialAlgorithm={pendingSubOp as SortingAlgorithm | undefined}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-                {activeModule === 'searching' && (
-                  <SearchingVisualizer
-                    isDark={isDark}
-                    settings={settings}
-                    initialAlgorithm={pendingSubOp as SearchAlgorithm | undefined}
-                    onInspectorUpdate={setInspectorPayload}
-                    onStepsReady={handleStepsReady}
-                    currentStepIndex={currentStepIndex}
-                    onSeekStep={handleSeekStep}
-                    onOperationExecuted={handleOperationExecuted}
-                  />
-                )}
-              </div>
-            </div>
-          )}
         </main>
-
-        {/* Right Code / Inspector Panel */}
-        {showWorkspacePanels && inspectorPayload && (
-          <RightInspector
-            payload={inspectorPayload}
-            language={language}
-            onLanguageChange={setLanguage}
-            onQuizAnswered={handleQuizAnswered}
-            mobileOpen={mobileInspectorOpen}
-            onCloseMobile={() => setMobileInspectorOpen(false)}
-            requestedTab={requestedTab}
-            requestedTabSeq={requestedTabSeq}
-          />
-        )}
       </div>
-
-      {/* Bottom Control Panel */}
-      {showWorkspacePanels && (
-        <BottomControls
-          isPlaying={isPlaying}
-          canPlay={totalSteps > 1}
-          currentStepIndex={currentStepIndex}
-          totalSteps={totalSteps}
-          speed={speed}
-          onPlay={() => {
-            if (currentStepIndex >= totalSteps - 1) {
-              setCurrentStepIndex(0);
-            }
-            setIsPlaying(true);
-          }}
-          onPause={() => setIsPlaying(false)}
-          onPrevStep={() => handleSeekStep(currentStepIndex - 1)}
-          onNextStep={() => handleSeekStep(currentStepIndex + 1)}
-          onReset={() => handleSeekStep(0)}
-          onSeekStep={handleSeekStep}
-          onSpeedChange={setSpeed}
-        />
-      )}
 
       {activeModule !== 'chatbot' && (
         <FloatingChatWidget
@@ -1029,13 +929,25 @@ export default function App() {
               ? 'Java Full Course'
               : activeModule === 'python-course'
                 ? 'Python Full Course'
-                : activeModule === 'notes'
-                  ? 'DSA Learning Notes'
-                  : activeModule === 'placement'
-                    ? 'Placement MCQs'
-                    : activeModule === 'problems'
-                      ? 'Coding Problems'
-                      : inspectorPayload?.moduleName ?? activeModule
+                : activeModule === 'spring-boot-course'
+                  ? 'Spring Boot Full Course'
+                  : activeModule === 'javascript-course'
+                    ? 'JavaScript Full Course'
+                    : activeModule === 'cpp-course'
+                      ? 'C++ Full Course'
+                      : activeModule === 'terminal'
+                  ? 'Multi-Language Code Terminal'
+                  : activeModule === 'notes'
+                    ? 'DSA Learning Notes'
+                    : activeModule === 'placement'
+                      ? 'Placement MCQs'
+                      : activeModule === 'problems'
+                        ? 'Coding Problems'
+                        : activeModule === 'logic-questions'
+                          ? 'Logic Building Questions'
+                          : activeModule === 'dsa-5000'
+                            ? '5,000 DSA Question Bank'
+                            : 'DSA Learning Hub'
           }
         />
       )}

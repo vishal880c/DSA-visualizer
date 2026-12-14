@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -25,6 +25,12 @@ export const NotesPracticeSection: React.FC<NotesPracticeSectionProps> = ({
   const [openConceptual, setOpenConceptual] = useState<Record<string, boolean>>({});
   const [openCoding, setOpenCoding] = useState<Record<string, boolean>>({});
   const [codeLang, setCodeLang] = useState<'java' | 'python'>('java');
+
+  useEffect(() => {
+    setSelectedAnswers({});
+    setOpenConceptual({});
+    setOpenCoding({});
+  }, [topic.id]);
 
   const handleChooseOption = (qId: string, optIdx: number) => {
     if (selectedAnswers[qId] !== undefined) return;

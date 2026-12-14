@@ -35,7 +35,7 @@ export const PYTHON_LEARNING_PATH_STEPS = [
   { step: 3, title: 'Run in Playground', detail: 'Execute live Python 3.11 code with custom stdin' },
   { step: 4, title: 'Solve Practice Problems', detail: 'Master Easy, Medium & Hard coding challenges' },
   { step: 5, title: 'Practice Company MCQs', detail: 'Drill placement-style quizzes & review mistakes' },
-  { step: 6, title: 'Link to 3D DSA Labs', detail: 'Compare Python & Java implementations side-by-side' },
+  { step: 6, title: 'Compare Python & Java DSA', detail: 'Compare Python & Java implementations side-by-side' },
   { step: 7, title: 'Ace Interviews', detail: 'Review 13 curated Q&A categories up to FastAPI & SQL' },
   { step: 8, title: 'Build 15 Projects', detail: 'Complete Beginner CLI apps through FastAPI/Django APIs' },
 ] as const;

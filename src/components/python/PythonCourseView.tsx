@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,18 +12,27 @@ import {
   ListChecks,
   MessageSquareText,
   TerminalSquare,
+  Workflow,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { PYTHON_MODULE_MAP } from '../../data/python/meta';
 import { withTodayPythonStudyLogged } from '../../data/python/mcqs/helpers';
+import {
+  PYTHON_GUIDE_CHAPTER_MAP,
+  loadLocalPythonGuideProgress,
+  saveLocalPythonGuideProgress,
+} from '../../data/python/guide';
 import { ALL_PYTHON_PROBLEMS } from '../../data/python/practiceIndex';
 import { ALL_PYTHON_MCQS } from '../../data/python/mcqs';
-import type { ModuleId } from '../../types/dsa';
 import type {
   PythonCourseProgress,
   PythonMcqQuestion,
   PythonModuleId,
 } from '../../types/python';
+import type { PythonGuideChapterId, PythonGuideProgress } from '../../types/pythonGuide';
 import { PythonDashboardOverview } from './PythonDashboardOverview';
 import { PythonModuleReader } from './PythonModuleReader';
+import { PythonGuideReader } from './PythonGuideReader';
 import { PythonPlayground } from './PythonPlayground';
 import { PythonMcqQuizView } from './PythonMcqQuizView';
 import { PythonDsaView } from './PythonDsaView';
@@ -34,6 +43,7 @@ import { PythonAiTutorView } from './PythonAiTutorView';
 type PythonSubTab =
   | 'dashboard'
   | 'modules'
+  | 'python-guide'
   | 'playground'
   | 'practice'
   | 'mcqs'
@@ -45,7 +55,7 @@ type PythonSubTab =
 interface PythonCourseViewProps {
   progress: PythonCourseProgress;
   onUpdateProgress: React.Dispatch<React.SetStateAction<PythonCourseProgress>>;
-  onOpenVisualizer: (moduleId: ModuleId, subOp?: string) => void;
+  initialSubOp?: string;
 }
 
 const SUB_TABS: Array<{
@@ -55,6 +65,7 @@ const SUB_TABS: Array<{
 }> = [
   { id: 'dashboard', label: 'Course Dashboard', icon: LayoutDashboard },
   { id: 'modules', label: 'Notes & Curriculum (30)', icon: BookOpen },
+  { id: 'python-guide', label: 'Complete Guide (18)', icon: Workflow },
   { id: 'playground', label: 'Python Playground', icon: Code2 },
   { id: 'practice', label: `Practice (${ALL_PYTHON_PROBLEMS.length})`, icon: ListChecks },
   { id: 'mcqs', label: `MCQ Bank (${ALL_PYTHON_MCQS.length})`, icon: ClipboardCheck },
@@ -67,11 +78,33 @@ const SUB_TABS: Array<{
 export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
   progress,
   onUpdateProgress,
-  onOpenVisualizer,
+  initialSubOp,
 }) => {
-  const [activeTab, setActiveTab] = useState<PythonSubTab>('dashboard');
+  const { user } = useAuth();
+
+  const validInitialGuideChapter =
+    initialSubOp && initialSubOp in PYTHON_GUIDE_CHAPTER_MAP
+      ? (initialSubOp as PythonGuideChapterId)
+      : null;
+  const validInitialModule =
+    initialSubOp && initialSubOp in PYTHON_MODULE_MAP
+      ? (initialSubOp as PythonModuleId)
+      : null;
+
+  const [guideProgress, setGuideProgress] = useState<PythonGuideProgress>(() =>
+    loadLocalPythonGuideProgress(user?.uid),
+  );
+
+  const [activeTab, setActiveTab] = useState<PythonSubTab>(() => {
+    if (validInitialGuideChapter || initialSubOp === 'python-guide') return 'python-guide';
+    if (validInitialModule) return 'modules';
+    return 'dashboard';
+  });
   const [selectedModuleId, setSelectedModuleId] = useState<PythonModuleId>(
-    progress.recentModuleIds[0] ?? 'py-intro',
+    validInitialModule ?? progress.recentModuleIds[0] ?? 'py-intro',
+  );
+  const [selectedGuideChapterId, setSelectedGuideChapterId] = useState<PythonGuideChapterId>(
+    () => validInitialGuideChapter ?? guideProgress.recentChapterIds[0] ?? 'pyg-ch01-intro',
   );
   const [mcqModuleFilter, setMcqModuleFilter] = useState<PythonModuleId | 'all'>('all');
   const [playgroundPayload, setPlaygroundPayload] = useState<{
@@ -80,6 +113,26 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
     expectedOutput?: string;
   }>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setGuideProgress(loadLocalPythonGuideProgress(user?.uid));
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!initialSubOp) return;
+    if (initialSubOp in PYTHON_GUIDE_CHAPTER_MAP) {
+      setSelectedGuideChapterId(initialSubOp as PythonGuideChapterId);
+      setActiveTab('python-guide');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (initialSubOp === 'python-guide') {
+      setActiveTab('python-guide');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (initialSubOp in PYTHON_MODULE_MAP) {
+      setSelectedModuleId(initialSubOp as PythonModuleId);
+      setActiveTab('modules');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [initialSubOp]);
 
   const scrollToTop = () => {
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -105,6 +158,49 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
         10,
       );
       return withTodayPythonStudyLogged({ ...prev, recentModuleIds: nextRecent });
+    });
+  };
+
+  const updateGuideProgress = (updater: (prev: PythonGuideProgress) => PythonGuideProgress) => {
+    setGuideProgress((prev) => {
+      const next = updater(prev);
+      saveLocalPythonGuideProgress(next, user?.uid);
+      return next;
+    });
+  };
+
+  const handleSelectGuideChapter = (chId: PythonGuideChapterId) => {
+    setSelectedGuideChapterId(chId);
+    scrollToTop();
+    updateGuideProgress((prev) => ({
+      ...prev,
+      recentChapterIds: [chId, ...prev.recentChapterIds.filter((id) => id !== chId)].slice(0, 10),
+    }));
+    onUpdateProgress((prev) => withTodayPythonStudyLogged(prev));
+  };
+
+  const handleToggleGuideComplete = (chId: PythonGuideChapterId) => {
+    updateGuideProgress((prev) => {
+      const exists = prev.completedChapterIds.includes(chId);
+      return {
+        ...prev,
+        completedChapterIds: exists
+          ? prev.completedChapterIds.filter((id) => id !== chId)
+          : [...prev.completedChapterIds, chId],
+      };
+    });
+    onUpdateProgress((prev) => withTodayPythonStudyLogged(prev));
+  };
+
+  const handleToggleGuideBookmark = (chId: PythonGuideChapterId) => {
+    updateGuideProgress((prev) => {
+      const exists = prev.bookmarkedChapterIds.includes(chId);
+      return {
+        ...prev,
+        bookmarkedChapterIds: exists
+          ? prev.bookmarkedChapterIds.filter((id) => id !== chId)
+          : [...prev.bookmarkedChapterIds, chId],
+      };
     });
   };
 
@@ -200,32 +296,32 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
   return (
     <div
       ref={scrollContainerRef}
-      className="h-full overflow-y-auto p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-5"
+      className="h-full overflow-y-auto p-3 sm:p-5 lg:p-6 pb-20 sm:pb-6 space-y-4 sm:space-y-5"
     >
       {/* Header Banner */}
       <header className="rounded-2xl border border-slate-200 dark:border-emerald-500/25 bg-white/95 dark:bg-[#090f24]/90 p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <TerminalSquare className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                 Python Full Course — Beginner to Advanced
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                30 Structured Modules · Live Python 3 Sandbox · {ALL_PYTHON_PROBLEMS.length} Problems · {ALL_PYTHON_MCQS.length} MCQs · 7 3D DSA Labs · 15 Projects · AI Tutor
+                30 Modules · 18-Chapter Complete Python Guide · Live Python 3 Sandbox · {ALL_PYTHON_PROBLEMS.length} Problems · {ALL_PYTHON_MCQS.length} MCQs · 15 Projects · AI Tutor
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
             <button
               type="button"
               disabled={!prevTab}
               onClick={() => prevTab && handleSelectTab(prevTab.id)}
               title={prevTab ? `Previous: ${prevTab.label}` : 'First section'}
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs font-medium transition-colors whitespace-nowrap ${
                 prevTab
                   ? 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50'
                   : 'border-slate-200 dark:border-slate-800 text-slate-400 opacity-50 cursor-not-allowed'
@@ -239,7 +335,7 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
               disabled={!nextTab}
               onClick={() => nextTab && handleSelectTab(nextTab.id)}
               title={nextTab ? `Next: ${nextTab.label}` : 'Last section'}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 min-h-[40px] sm:min-h-0 text-xs font-semibold transition-colors whitespace-nowrap ${
                 nextTab
                   ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-400 opacity-50 cursor-not-allowed'
@@ -264,7 +360,7 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => handleSelectTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 min-h-[40px] sm:min-h-0 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 hover:border-emerald-500/40'
@@ -289,6 +385,8 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
           onOpenInterview={() => handleSelectTab('interview')}
           onOpenProjects={() => handleSelectTab('projects')}
           onChangeDailyGoal={handleChangeDailyGoal}
+          guideChaptersDone={guideProgress.completedChapterIds.length}
+          onOpenPythonGuide={() => handleSelectTab('python-guide')}
         />
       )}
 
@@ -302,6 +400,17 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
           onToggleProblemSolved={toggleProblemSolved}
           onLoadInPlayground={handleLoadInPlayground}
           onStartModuleMcq={handleStartModuleMcq}
+        />
+      )}
+
+      {activeTab === 'python-guide' && (
+        <PythonGuideReader
+          selectedChapterId={selectedGuideChapterId}
+          progress={guideProgress}
+          onSelectChapter={handleSelectGuideChapter}
+          onToggleComplete={handleToggleGuideComplete}
+          onToggleBookmark={handleToggleGuideBookmark}
+          onLoadInPlayground={handleLoadInPlayground}
         />
       )}
 
@@ -338,7 +447,6 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
 
       {activeTab === 'dsa' && (
         <PythonDsaView
-          onOpenVisualizer={onOpenVisualizer}
           onLoadInPlayground={handleLoadInPlayground}
         />
       )}
@@ -362,7 +470,7 @@ export const PythonCourseView: React.FC<PythonCourseViewProps> = ({
       )}
 
       {/* Bottom Prev / Next Section Footer (for non-reader tabs) */}
-      {activeTab !== 'modules' && activeTab !== 'practice' && (
+      {activeTab !== 'modules' && activeTab !== 'practice' && activeTab !== 'python-guide' && (
         <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 pt-2">
           <button
             type="button"

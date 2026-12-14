@@ -1,0 +1,101 @@
+import type { LogicPhase, LogicQuestion } from '../../types/logicQuestions';
+
+function q(
+  levelNumber: number,
+  levelTitle: string,
+  questionNumber: number,
+  prompt: string,
+  difficultyLabel: LogicQuestion['difficultyLabel'],
+): LogicQuestion {
+  return {
+    id: `lq-p3-l${levelNumber}-q${questionNumber}`,
+    phaseId: 'phase-3',
+    phaseNumber: 3,
+    phaseTitle: 'Recursion (Thinking in Self-Reference)',
+    levelNumber,
+    levelTitle,
+    questionNumber,
+    prompt,
+    difficultyLabel,
+  };
+}
+
+export const LOGIC_PHASE_3: LogicPhase = {
+  id: 'phase-3',
+  phaseNumber: 3,
+  title: 'Phase 3 – Recursion (Thinking in Self-Reference)',
+  shortTitle: 'Recursion',
+  goal: 'Develop logical decomposition and base-condition thinking.',
+  topicsCovered: 'Recursive definition, base cases, call stack tracing.',
+  targetSummary: '40 Questions',
+  levels: [
+    {
+      id: 'p3-l1',
+      levelNumber: 1,
+      title: 'Level 1: Foundation of Recursion (Base + Recursive Case)',
+      questions: [
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 1, 'Print numbers from 1 to n using recursion.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 2, 'Print numbers from n down to 1 using recursion.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 3, 'Print only even numbers from 1 to n recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 4, 'Print only odd numbers from 1 to n recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 5, 'Print sum of first n natural numbers recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 6, 'Print factorial of a number recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 7, 'Calculate power of a number (xⁿ) using recursion.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 8, 'Find nth Fibonacci number recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 9, 'Print Fibonacci series up to n terms recursively.', 'Beginner'),
+        q(1, 'Level 1: Foundation of Recursion (Base + Recursive Case)', 10, 'Find sum of digits of a number recursively.', 'Beginner'),
+      ],
+    },
+    {
+      id: 'p3-l2',
+      levelNumber: 2,
+      title: 'Level 2: Number-based Recursive Thinking',
+      questions: [
+        q(2, 'Level 2: Number-based Recursive Thinking', 1, 'Count the number of digits in a number recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 2, 'Reverse a number recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 3, 'Check if a number is a palindrome using recursion.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 4, 'Find product of digits of a number recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 5, 'Find GCD (HCF) of two numbers using Euclid’s algorithm recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 6, 'Convert a number to binary recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 7, 'Print digits of a number in words recursively (e.g., 123 → “one two three”).', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 8, 'Calculate the sum of first n even numbers recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 9, 'Calculate the sum of first n odd numbers recursively.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Recursive Thinking', 10, 'Find nCr (Combination formula) recursively using Pascal’s relation.', 'Intermediate'),
+      ],
+    },
+    {
+      id: 'p3-l3',
+      levelNumber: 3,
+      title: 'Level 3: Pattern & Printing Problems',
+      questions: [
+        q(3, 'Level 3: Pattern & Printing Problems', 1, 'Print a line of n stars recursively.', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 2, 'Print a square of stars recursively (n×n).', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 3, 'Print a triangle of stars recursively (top-down).', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 4, 'Print a triangle of stars recursively (bottom-up).', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 5, 'Print pattern of numbers recursively (1 to n each row).', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 6, 'Print reverse triangle pattern recursively.', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 7, 'Print multiplication table of n recursively.', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 8, 'Print numbers in increasing and decreasing order in same function.', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 9, 'Print sum of series 1 + 2 + 3 + ... + n recursively and display each step.', 'Core'),
+        q(3, 'Level 3: Pattern & Printing Problems', 10, 'Print pattern of characters (A, AB, ABC, ...) recursively.', 'Core'),
+      ],
+    },
+    {
+      id: 'p3-l4',
+      levelNumber: 4,
+      title: 'Level 4: String-based Recursion',
+      questions: [
+        q(4, 'Level 4: String-based Recursion', 1, 'Reverse a string using recursion.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 2, 'Check if a string is palindrome using recursion.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 3, 'Count vowels in a string recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 4, 'Remove all spaces from a string recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 5, 'Replace all occurrences of a character (say ‘a’ → ‘x’) recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 6, 'Remove all occurrences of a character from a string recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 7, 'Print all characters of a string one by one recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 8, 'Print the string in reverse order recursively (without using loops).', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 9, 'Convert a string to uppercase recursively.', 'Applied'),
+        q(4, 'Level 4: String-based Recursion', 10, 'Count consonants and vowels separately using recursion.', 'Applied'),
+      ],
+    },
+  ],
+};

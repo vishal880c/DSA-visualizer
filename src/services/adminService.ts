@@ -437,3 +437,48 @@ export async function deleteActivityLogEntry(rawLogId: string): Promise<void> {
     handleFirestoreError(err, OperationType.DELETE, path);
   }
 }
+
+export async function deleteUserByAdmin(actor: User, rawTargetUid: string): Promise<void> {
+  const actorUid = sanitizeId(actor.uid, 128);
+  const targetUid = sanitizeId(rawTargetUid, 128);
+  if (actorUid === targetUid) {
+    throw new Error('You cannot remove your own active administrator account.');
+  }
+
+  for (const progressId of ['main', 'java', 'python'] as const) {
+    const progressPath = `users/${targetUid}/progress/${progressId}`;
+    try {
+      await deleteDoc(doc(db, 'users', targetUid, 'progress', progressId));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, progressPath);
+    }
+  }
+
+  const mocksCollectionPath = `users/${targetUid}/mockResults`;
+  try {
+    const mocksSnap = await getDocs(query(collection(db, 'users', targetUid, 'mockResults'), limit(200)));
+    for (const mockDoc of mocksSnap.docs) {
+      try {
+        await deleteDoc(mockDoc.ref);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `${mocksCollectionPath}/${mockDoc.id}`);
+      }
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, mocksCollectionPath);
+  }
+
+  const adminGrantPath = `admins/${targetUid}`;
+  try {
+    await deleteDoc(doc(db, 'admins', targetUid));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, adminGrantPath);
+  }
+
+  const userPath = `users/${targetUid}`;
+  try {
+    await deleteDoc(doc(db, 'users', targetUid));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, userPath);
+  }
+}

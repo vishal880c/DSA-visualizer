@@ -6,6 +6,7 @@ interface GoogleSignInButtonProps {
   loading?: boolean;
   disabled?: boolean;
   label?: string;
+  size?: 'sm' | 'md';
   className?: string;
 }
 
@@ -14,14 +15,20 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
   loading = false,
   disabled = false,
   label = 'Continue with Google',
+  size = 'sm',
   className = '',
 }) => {
+  const sizeClasses =
+    size === 'md'
+      ? 'gap-2.5 px-5 py-3 text-sm min-h-[46px]'
+      : 'gap-2 text-xs';
+
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading || disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-cyan-500/35 bg-white dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:bg-slate-50 dark:hover:bg-slate-800/90 text-xs font-semibold transition-all disabled:opacity-50 whitespace-nowrap ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-cyan-500/35 bg-white dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:bg-slate-50 dark:hover:bg-slate-800/90 font-semibold transition-all disabled:opacity-50 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 ${sizeClasses} ${className}`}
     >
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin text-cyan-500 shrink-0" />

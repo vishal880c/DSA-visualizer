@@ -10,15 +10,12 @@ import {
   Play,
 } from 'lucide-react';
 import { PYTHON_DSA_TOPICS } from '../../data/python/dsaIntegration';
-import type { ModuleId } from '../../types/dsa';
 
 interface PythonDsaViewProps {
-  onOpenVisualizer: (moduleId: ModuleId, subOp?: string) => void;
   onLoadInPlayground: (title: string, code: string, expectedOutput: string) => void;
 }
 
 export const PythonDsaView: React.FC<PythonDsaViewProps> = ({
-  onOpenVisualizer,
   onLoadInPlayground,
 }) => {
   const [selectedId, setSelectedId] = useState<string>(PYTHON_DSA_TOPICS[0].id);
@@ -46,20 +43,12 @@ export const PythonDsaView: React.FC<PythonDsaViewProps> = ({
           <div>
             <h2 className="text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Box className="w-4.5 h-4.5 text-cyan-500" />
-              Python DSA Integration — Connected to All 7 Interactive 3D Visualizers
+              Python DSA Reference — Side-by-Side Python &amp; Java Implementations
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Inspect how Python implements core data structures, compare side-by-side with Java, run code in the Python Playground, or launch the 3D scene directly.
+              Inspect how Python implements core data structures, compare side-by-side with Java, and run code directly in the Python Playground.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenVisualizer(active.visualizerModuleId, active.visualizerSubOp)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 text-xs font-semibold shadow-sm whitespace-nowrap"
-          >
-            <Box className="w-4 h-4" />
-            Launch 3D Visualizer
-          </button>
         </div>
 
         <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800 pb-0.5 sm:pb-0">
@@ -73,7 +62,7 @@ export const PythonDsaView: React.FC<PythonDsaViewProps> = ({
                   setSelectedId(topic.id);
                   setShowSolution(false);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   isSelected
                     ? 'bg-emerald-600 text-white'
                     : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500/40'

@@ -71,7 +71,7 @@ export const PythonInterviewView: React.FC<PythonInterviewViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
             <div className="relative w-full sm:w-52">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
@@ -80,7 +80,7 @@ export const PythonInterviewView: React.FC<PythonInterviewViewProps> = ({
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Search interview Q&As..."
                 aria-label="Search Python interview questions"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -90,7 +90,7 @@ export const PythonInterviewView: React.FC<PythonInterviewViewProps> = ({
                 setDifficultyFilter(e.target.value as 'all' | 'Easy' | 'Medium' | 'Hard')
               }
               aria-label="Filter interview difficulty"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100"
             >
               <option value="all">All Levels</option>
               <option value="Easy">Easy</option>
@@ -105,7 +105,7 @@ export const PythonInterviewView: React.FC<PythonInterviewViewProps> = ({
           <button
             type="button"
             onClick={() => setSelectedCat('all')}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
               selectedCat === 'all'
                 ? 'bg-emerald-600 text-white'
                 : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
@@ -118,7 +118,7 @@ export const PythonInterviewView: React.FC<PythonInterviewViewProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setSelectedCat(cat.id)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                 selectedCat === cat.id
                   ? 'bg-emerald-600 text-white'
                   : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500/40'

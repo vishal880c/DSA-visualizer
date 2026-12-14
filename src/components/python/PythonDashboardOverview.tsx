@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   BookmarkCheck,
   BookOpen,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Workflow,
 } from 'lucide-react';
 import {
   PYTHON_LEARNING_PATH_STEPS,
@@ -37,6 +39,8 @@ interface PythonDashboardOverviewProps {
   onOpenInterview: () => void;
   onOpenProjects: () => void;
   onChangeDailyGoal: (minutes: number) => void;
+  guideChaptersDone?: number;
+  onOpenPythonGuide?: () => void;
 }
 
 const GOAL_OPTIONS = [15, 30, 45, 60, 90];
@@ -50,6 +54,8 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
   onOpenInterview,
   onOpenProjects,
   onChangeDailyGoal,
+  guideChaptersDone = 0,
+  onOpenPythonGuide,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<PythonLevel | 'all'>('all');
@@ -197,7 +203,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
               value={progress.dailyGoalMinutes}
               onChange={(e) => onChangeDailyGoal(Number(e.target.value))}
               aria-label="Daily Python study goal minutes"
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-base sm:text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
             >
               {GOAL_OPTIONS.map((mins) => (
                 <option key={mins} value={mins}>
@@ -211,6 +217,39 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
           </p>
         </div>
       </div>
+
+      {/* 18-Chapter Complete Python Guide Callout */}
+      {onOpenPythonGuide && (
+        <div className="rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-white/95 dark:bg-[#090f24]/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <Workflow className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
+                <span>Complete Python Guide · 5 Tracks</span>
+                <span>·</span>
+                <span>{guideChaptersDone} / 18 chapters completed</span>
+              </div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                18-Chapter Python Reference &amp; Deep-Dive Guide
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Setup, Syntax, Types, Operators, Strings, match-case, Loops, Collections, Functions, LEGB Scope, Modules, OOP, Dunders, @dataclass, Files/CSV/JSON, Decorators, Generators, Regex &amp; Asyncio — runnable directly in Python Playground.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenPythonGuide}
+            className="w-full sm:w-auto min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            Open 18-Chapter Guide
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Level Progress + 8-Step Learning Path */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
@@ -388,7 +427,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search Python topics..."
                 aria-label="Search Python modules"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-8 pr-3 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -398,7 +437,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
                   key={lvl}
                   type="button"
                   onClick={() => setLevelFilter(lvl)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-colors whitespace-nowrap shrink-0 ${
                     levelFilter === lvl
                       ? 'bg-emerald-600 text-white'
                       : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500/40'
@@ -411,7 +450,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
               <button
                 type="button"
                 onClick={() => setOnlyBookmarked((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   onlyBookmarked
                     ? 'bg-purple-600 text-white'
                     : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500/40'
@@ -475,7 +514,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
                     <button
                       type="button"
                       onClick={() => onOpenModule(mod.id)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+                      className="flex-1 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       {isDone ? 'Review Module' : 'Study Module'}
@@ -483,7 +522,7 @@ export const PythonDashboardOverview: React.FC<PythonDashboardOverviewProps> = (
                     <button
                       type="button"
                       onClick={() => onStartModuleMcq(mod.id)}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-purple-500/40 whitespace-nowrap"
+                      className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 sm:px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-purple-500/40 whitespace-nowrap"
                     >
                       <Clock className="w-3.5 h-3.5 text-purple-400" />
                       Quiz

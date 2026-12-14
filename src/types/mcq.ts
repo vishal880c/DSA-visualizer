@@ -1,5 +1,3 @@
-import type { ModuleId } from './dsa';
-
 export type McqDifficulty = 'easy' | 'medium' | 'hard';
 
 export type CompanyTag =
@@ -30,7 +28,7 @@ export type McqTopicId =
   | 'dynamic-programming';
 
 export type VisualizerRef = {
-  moduleId: Exclude<ModuleId, 'dashboard' | 'settings' | 'notes' | 'placement' | 'problems'>;
+  moduleId: string;
   subOp?: string;
   label: string;
 };

@@ -4,7 +4,6 @@ import {
   Award,
   BookOpen,
   Bookmark,
-  Boxes,
   Building2,
   CalendarCheck,
   CheckCircle2,
@@ -20,7 +19,6 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import type { ModuleId } from '../../types/dsa';
 import type {
   CompanyTag,
   McqDifficulty,
@@ -28,7 +26,6 @@ import type {
   McqTopicId,
   McqUserProgress,
   PlacementMcq,
-  VisualizerRef,
 } from '../../types/mcq';
 import { COMPANY_FILTERS, MCQ_TOPICS } from '../../data/mcq/meta';
 import {
@@ -54,7 +51,6 @@ interface PlacementPrepViewProps {
   progress: McqUserProgress;
   onUpdateProgress: React.Dispatch<React.SetStateAction<McqUserProgress>>;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (moduleId: ModuleId, subOp?: string) => void;
   onRecordPracticeAnswers?: (totalAnswered: number, totalCorrect: number) => void;
 }
 
@@ -62,7 +58,6 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
   progress,
   onUpdateProgress,
   onOpenNote,
-  onOpenVisualizer,
   onRecordPracticeAnswers,
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>('hub');
@@ -137,10 +132,6 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
       strongTopics: sortedDesc.filter((t) => t.accuracyPct >= 75).slice(0, 4),
     };
   }, [progress]);
-
-  const handleOpenVisualizerRef = (ref: VisualizerRef) => {
-    onOpenVisualizer(ref.moduleId, ref.subOp);
-  };
 
   const handleToggleBookmark = (questionId: string) => {
     onUpdateProgress((prev) => toggleMcqBookmark(prev, questionId));
@@ -259,7 +250,6 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
           bookmarkedIds={progress.bookmarkedQuestionIds}
           onToggleBookmark={handleToggleBookmark}
           onOpenNote={onOpenNote}
-          onOpenVisualizer={handleOpenVisualizerRef}
           onExplainWithAi={(q, userChoice) =>
             setAiModalTarget({ question: q, userSelectedIndex: userChoice })
           }
@@ -272,18 +262,17 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
           userSelectedIndex={aiModalTarget?.userSelectedIndex}
           onClose={() => setAiModalTarget(null)}
           onOpenNote={onOpenNote}
-          onOpenVisualizer={handleOpenVisualizerRef}
         />
       </>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+    <div className="flex-1 overflow-y-auto p-3.5 pb-20 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-5 sm:space-y-6">
         {/* Hero Header */}
-        <header className="p-4 sm:p-6 rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-white via-slate-50 to-cyan-50/50 dark:from-[#0b1124] dark:via-[#0d1630] dark:to-[#111738] shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1.5">
+        <header className="p-4 sm:p-6 rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-white via-slate-50 to-cyan-50/50 dark:from-[#0b1124] dark:via-[#0d1630] dark:to-[#111738] shadow-lg flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
               <ClipboardCheck className="w-4 h-4" />
               DSA Placement Preparation &amp; MCQ Practice
@@ -294,16 +283,16 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
               100 curated questions per topic (40 Easy · 35 Medium · 25 Hard), company-style mock
               patterns, daily streak drills, full performance analytics, and direct links to DSA
-              Notes, 3D Visualizers, and AI explanations.
+              Notes and AI explanations.
             </p>
           </div>
 
           {/* Sub-navigation Tabs */}
-          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shrink-0">
+          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 xl:shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('hub')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'hub'
                   ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-300 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -315,7 +304,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('explorer')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'explorer'
                   ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-300 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -327,7 +316,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('history')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'history'
                   ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-300 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -458,7 +447,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                   type="button"
                   disabled={Boolean(loadingMsg)}
                   onClick={() => void startSession({ mode: 'daily_20' })}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50 transition-colors"
+                  className="w-full min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-50 transition-colors"
                 >
                   <Play className="w-3.5 h-3.5" />
                   {dailyDoneToday ? 'Replay Today’s 20 Qs' : 'Start Daily 20'}
@@ -485,7 +474,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                     value={fullMockCount}
                     onChange={(e) => setFullMockCount(Number(e.target.value))}
                     aria-label="Full mock question count"
-                    className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100"
+                    className="min-h-[44px] sm:min-h-0 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-medium text-slate-800 dark:text-slate-100"
                   >
                     <option value={40}>40 Qs</option>
                     <option value={60}>60 Qs</option>
@@ -495,7 +484,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                     type="button"
                     disabled={Boolean(loadingMsg)}
                     onClick={() => void startSession({ mode: 'full_mock', count: fullMockCount })}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50 transition-colors"
+                    className="flex-1 min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50 transition-colors"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Launch Mock Test
@@ -523,7 +512,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       value={selectedCompany}
                       onChange={(e) => setSelectedCompany(e.target.value as CompanyTag)}
                       aria-label="Select company pattern"
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-100"
+                      className="flex-1 min-w-0 min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs font-medium text-slate-800 dark:text-slate-100"
                     >
                       {COMPANY_FILTERS.map((c) => (
                         <option key={c.tag} value={c.tag}>
@@ -535,7 +524,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       value={companyCount}
                       onChange={(e) => setCompanyCount(Number(e.target.value))}
                       aria-label="Company quiz question count"
-                      className="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+                      className="min-h-[42px] sm:min-h-0 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
                     >
                       <option value={20}>20 Qs</option>
                       <option value={30}>30 Qs</option>
@@ -552,7 +541,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                         count: companyCount,
                       })
                     }
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50 transition-colors"
+                    className="w-full min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50 transition-colors"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Start {selectedCompany} Drill
@@ -586,7 +575,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       value={selectedTopicId}
                       onChange={(e) => setSelectedTopicId(e.target.value as McqTopicId)}
                       aria-label="Choose practice topic"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+                      className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
                     >
                       {MCQ_TOPICS.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -606,7 +595,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                         setTopicDifficultyFilter(e.target.value as 'all' | McqDifficulty)
                       }
                       aria-label="Choose difficulty"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+                      className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
                     >
                       <option value="all">Mixed (40E / 35M / 25H)</option>
                       <option value="easy">Easy (40)</option>
@@ -623,7 +612,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       value={topicCount}
                       onChange={(e) => setTopicCount(Number(e.target.value))}
                       aria-label="Choose question count"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+                      className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
                     >
                       <option value={15}>15 Questions</option>
                       <option value={25}>25 Questions</option>
@@ -639,7 +628,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       type="button"
                       disabled={Boolean(loadingMsg)}
                       onClick={() => void startSession({ mode: 'easy', count: 30 })}
-                      className="px-3 py-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
                     >
                       Easy Mix (30 Qs)
                     </button>
@@ -647,7 +636,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       type="button"
                       disabled={Boolean(loadingMsg)}
                       onClick={() => void startSession({ mode: 'medium', count: 30 })}
-                      className="px-3 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
                     >
                       Medium Mix (30 Qs)
                     </button>
@@ -655,7 +644,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                       type="button"
                       disabled={Boolean(loadingMsg)}
                       onClick={() => void startSession({ mode: 'hard', count: 25 })}
-                      className="px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
                     >
                       Hard Mix (25 Qs)
                     </button>
@@ -673,7 +662,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                         count: topicCount,
                       })
                     }
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Start Topic Quiz
@@ -755,8 +744,8 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                     All 16 DSA Topics (100 MCQs Each)
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Every topic includes 40 Easy, 35 Medium, and 25 Hard questions synced with Notes
-                    and 3D Visualizers
+                    Every topic includes 40 Easy, 35 Medium, and 25 Hard questions synced with
+                    Learning Notes
                   </p>
                 </div>
               </div>
@@ -812,7 +801,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                             onClick={() =>
                               void startSession({ mode: 'topic', topicId: topic.id, count: 25 })
                             }
-                            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
+                            className="flex-1 min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-50"
                           >
                             <Play className="w-3 h-3" />
                             Practice 25
@@ -822,18 +811,9 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                             onClick={() => onOpenNote(topic.relatedNoteId)}
                             title="Read Concept Notes"
                             aria-label={`Read notes for ${topic.title}`}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50"
+                            className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/50"
                           >
                             <BookOpen className="w-3.5 h-3.5 text-cyan-500" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenVisualizerRef(topic.defaultVisualizer)}
-                            title={topic.defaultVisualizer.label}
-                            aria-label={`Visualize ${topic.title}`}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500/50"
-                          >
-                            <Boxes className="w-3.5 h-3.5 text-purple-500" />
                           </button>
                         </div>
                       </div>
@@ -852,7 +832,6 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
             completedIds={progress.completedQuestionIds}
             onToggleBookmark={handleToggleBookmark}
             onOpenNote={onOpenNote}
-            onOpenVisualizer={handleOpenVisualizerRef}
             onExplainWithAi={(q) => setAiModalTarget({ question: q })}
             onPracticeSimilar={handlePracticeSimilar}
           />
@@ -907,7 +886,7 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
                         type="button"
                         disabled={Boolean(loadingMsg)}
                         onClick={() => void handleOpenHistoryResult(mock)}
-                        className="px-3 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold hover:bg-cyan-500/20"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold hover:bg-cyan-500/20"
                       >
                         Review Solutions
                       </button>
@@ -926,7 +905,6 @@ export const PlacementPrepView: React.FC<PlacementPrepViewProps> = ({
         userSelectedIndex={aiModalTarget?.userSelectedIndex}
         onClose={() => setAiModalTarget(null)}
         onOpenNote={onOpenNote}
-        onOpenVisualizer={handleOpenVisualizerRef}
       />
     </div>
   );

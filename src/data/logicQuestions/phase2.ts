@@ -1,0 +1,110 @@
+import type { LogicPhase, LogicQuestion } from '../../types/logicQuestions';
+
+function q(
+  levelNumber: number,
+  levelTitle: string,
+  questionNumber: number,
+  prompt: string,
+  difficultyLabel: LogicQuestion['difficultyLabel'],
+): LogicQuestion {
+  return {
+    id: `lq-p2-l${levelNumber}-q${questionNumber}`,
+    phaseId: 'phase-2',
+    phaseNumber: 2,
+    phaseTitle: 'Looping & Patterns (Iteration & Flow)',
+    levelNumber,
+    levelTitle,
+    questionNumber,
+    prompt,
+    difficultyLabel,
+  };
+}
+
+export const LOGIC_PHASE_2: LogicPhase = {
+  id: 'phase-2',
+  phaseNumber: 2,
+  title: 'Phase 2 – Looping & Patterns (Iteration & Flow)',
+  shortTitle: 'Looping & Patterns',
+  goal: 'Master loops, iteration, and dry-run thinking.',
+  topicsCovered: 'for, while, nested loops, break/continue, mathematical series.',
+  targetSummary: '40–50 Questions',
+  levels: [
+    {
+      id: 'p2-l1',
+      levelNumber: 1,
+      title: 'Level 1: Basic Looping (Introductory)',
+      questions: [
+        q(1, 'Level 1: Basic Looping (Introductory)', 1, 'Print numbers from 1 to 10.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 2, 'Print all even numbers between 1 and 100.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 3, 'Print all odd numbers between 1 and 100.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 4, 'Print numbers from 10 down to 1.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 5, 'Print the table of a given number (n × 1 to n × 10).', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 6, 'Print the sum of first n natural numbers.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 7, 'Print the sum of all even numbers up to n.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 8, 'Print the sum of all odd numbers up to n.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 9, 'Print the factorial of a given number.', 'Beginner'),
+        q(1, 'Level 1: Basic Looping (Introductory)', 10, 'Print the product of digits of a given number.', 'Beginner'),
+      ],
+    },
+    {
+      id: 'p2-l2',
+      levelNumber: 2,
+      title: 'Level 2: Number-based Looping Logic',
+      questions: [
+        q(2, 'Level 2: Number-based Looping Logic', 1, 'Count the number of digits in a given number.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 2, 'Print the reverse of a given number.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 3, 'Check if a number is a palindrome.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 4, 'Find the sum of digits of a number.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 5, 'Check if a number is an Armstrong number.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 6, 'Check if a number is a perfect number.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 7, 'Print all prime numbers between 1 and 100.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 8, 'Check if a number is prime or not.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 9, 'Print Fibonacci series up to n terms.', 'Intermediate'),
+        q(2, 'Level 2: Number-based Looping Logic', 10, 'Print sum of first n terms of Fibonacci series.', 'Intermediate'),
+      ],
+    },
+    {
+      id: 'p2-l3',
+      levelNumber: 3,
+      title: 'Level 3: Mathematical & Logical Patterns',
+      questions: [
+        q(3, 'Level 3: Mathematical & Logical Patterns', 1, 'Print the squares of numbers from 1 to n.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 2, 'Print cubes of numbers from 1 to n.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 3, 'Print all numbers between a and b divisible by 7.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 4, 'Find HCF (GCD) of two numbers using loops.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 5, 'Find LCM of two numbers using loops.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 6, 'Print all factors of a given number.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 7, 'Find the sum of all factors of a number.', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 8, 'Check if a number is a strong number (sum of factorials of digits = number).', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 9, 'Print first n terms of an arithmetic progression (a, d).', 'Core'),
+        q(3, 'Level 3: Mathematical & Logical Patterns', 10, 'Print first n terms of a geometric progression (a, r).', 'Core'),
+      ],
+    },
+    {
+      id: 'p2-l4',
+      levelNumber: 4,
+      title: 'Level 4: Pattern Printing (Stars & Numbers)',
+      subtitle: 'Nested loop thinking — essential for dry-run logic growth',
+      noteOnly:
+        'Practice nested loop star and number patterns (triangles, pyramids, hollow grids, diamond patterns) in the Code Terminal before moving to Level 5.',
+      questions: [],
+    },
+    {
+      id: 'p2-l5',
+      levelNumber: 5,
+      title: 'Level 5: Logical Loop Combinations',
+      questions: [
+        q(5, 'Level 5: Logical Loop Combinations', 1, 'Print all numbers whose sum of digits is even (1–100).', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 2, 'Count how many numbers between 1–500 are divisible by 7 but not by 5.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 3, 'Print all numbers that are palindromes between 1–500.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 4, 'Print numbers between 1–100 whose digits add up to a multiple of 3.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 5, 'Find the smallest and largest digit in a given number.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 6, 'Print all numbers from 1–n whose binary representation has an even number of 1s.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 7, 'Print a pattern where each row i prints i*i.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 8, 'Print factorial of each number from 1 to n.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 9, 'Print the sum of all odd digits and even digits separately in a number.', 'Challenge'),
+        q(5, 'Level 5: Logical Loop Combinations', 10, 'Take 5 numbers as input. If the user enters 0, skip it using continue. At the end, print the sum of all non-zero numbers entered.', 'Challenge'),
+      ],
+    },
+  ],
+};

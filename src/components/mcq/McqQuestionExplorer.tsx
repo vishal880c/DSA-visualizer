@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Bookmark,
-  Boxes,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +17,6 @@ import type {
   McqDifficulty,
   McqTopicId,
   PlacementMcq,
-  VisualizerRef,
 } from '../../types/mcq';
 import { COMPANY_FILTERS, MCQ_TOPICS } from '../../data/mcq/meta';
 import { loadAllTopics, loadTopicQuestions } from '../../data/mcq/loader';
@@ -29,7 +27,6 @@ interface McqQuestionExplorerProps {
   completedIds: string[];
   onToggleBookmark: (questionId: string) => void;
   onOpenNote: (noteId: string) => void;
-  onOpenVisualizer: (ref: VisualizerRef) => void;
   onExplainWithAi: (question: PlacementMcq) => void;
   onPracticeSimilar: (question: PlacementMcq) => void;
 }
@@ -42,7 +39,6 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
   completedIds,
   onToggleBookmark,
   onOpenNote,
-  onOpenVisualizer,
   onExplainWithAi,
   onPracticeSimilar,
 }) => {
@@ -135,7 +131,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
             value={selectedTopic}
             onChange={(e) => setSelectedTopic(e.target.value as 'all' | McqTopicId)}
             aria-label="Filter by topic"
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+            className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
           >
             <option value="all">All 16 Topics (1,600 MCQs)</option>
             {MCQ_TOPICS.map((t) => (
@@ -154,7 +150,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value as 'all' | McqDifficulty)}
             aria-label="Filter by difficulty"
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+            className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
           >
             <option value="all">All Difficulties</option>
             <option value="easy">Easy</option>
@@ -171,7 +167,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
             value={selectedCompany}
             onChange={(e) => setSelectedCompany(e.target.value as 'all' | CompanyTag)}
             aria-label="Filter by company pattern"
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100"
+            className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100"
           >
             <option value="all">All Company Patterns</option>
             {COMPANY_FILTERS.map((c) => (
@@ -193,7 +189,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. Kadane, BST, recurrence..."
-              className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500"
+              className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500"
             />
           </div>
         </div>
@@ -223,7 +219,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -232,7 +228,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
               aria-label="Next page"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -290,7 +286,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleBookmark(q.id)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium ${
+                    className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium ${
                       isBookmarked
                         ? 'border-purple-500/60 bg-purple-500/15 text-purple-700 dark:text-purple-300'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-purple-500/40'
@@ -352,7 +348,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleReveal(q.id)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
                   >
                     {isRevealed ? (
                       <>
@@ -370,7 +366,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenNote(q.relatedNoteId)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-cyan-500" />
                     Notes
@@ -378,17 +374,8 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onOpenVisualizer(q.relatedVisualizer)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20"
-                  >
-                    <Boxes className="w-3.5 h-3.5" />
-                    Visualize
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={() => onExplainWithAi(q)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-xs font-medium text-purple-700 dark:text-purple-300 hover:bg-purple-500/20"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     AI Explain
@@ -397,7 +384,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
                   <button
                     type="button"
                     onClick={() => onPracticeSimilar(q)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     Similar
@@ -420,7 +407,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               Previous
@@ -429,7 +416,7 @@ export const McqQuestionExplorer: React.FC<McqQuestionExplorerProps> = ({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40"
             >
               Next
               <ChevronRight className="w-3.5 h-3.5" />

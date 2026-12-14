@@ -37,10 +37,26 @@ export const RECURSION_SEARCH_SORT_TOPICS: NoteTopic[] = [
       { name: 'Backtracking', description: 'Explores choices recursively, undoing ("backtracking") invalid partial decisions.' },
     ],
     operations: [
-      { name: 'Push Stack Frame', description: 'Save local variables & return address on call.', complexity: 'O(1) per call' },
-      { name: 'Linear Depth n', description: 'Uses n stack frames simultaneously.', complexity: 'O(n) space' },
-      { name: 'Balanced Halving (log n)', description: 'Binary Search / Merge Sort call depth.', complexity: 'O(log n) space' },
-      { name: 'Exponential Branching', description: 'Naive 2-branch recursion without memoization.', complexity: 'O(2ⁿ) time' },
+      { name: 'Factorial Recurrence', syntax: 'n! = n * fact(n - 1); fact(0) = 1;', description: 'Direct linear recursion depth n.', complexity: 'O(n) time & space' },
+      { name: 'Naive Fibonacci', syntax: 'fib(n) = fib(n - 1) + fib(n - 2);', description: 'Overlapping 2-branch tree without memoization.', complexity: 'O(2ⁿ) time · O(n) stack' },
+      { name: 'Balanced Divide & Conquer', syntax: 'fastPower(x, n / 2);', description: 'Halves input each step (Binary Search / Merge Sort).', complexity: 'O(log n) stack depth' },
+      { name: 'Tree Traversal Depth', syntax: 'dfs(node.left); dfs(node.right);', description: 'Active call frames bounded by tree height h.', complexity: 'O(n) time · O(h) space' },
+    ],
+    patterns: [
+      {
+        name: 'Fibonacci: Naive O(2^n) vs Memoized O(n)',
+        useCase: 'Recognize overlapping subproblem blowup and eliminate redundant calls',
+        complexity: 'Naive O(2ⁿ) time / O(n) stack · Memo O(n)',
+        explanation: 'Each `fib(n)` invokes two branches; call-stack depth stays `n` while total calls double at each level unless cached in `memo[n]`.',
+        codeJava: 'int fib(int n) { if (n <= 1) return n; return fib(n - 1) + fib(n - 2); } // O(2^n)',
+        codePython: 'from functools import lru_cache\n@lru_cache(None)\ndef fib(n: int) -> int:\n    return n if n <= 1 else fib(n - 1) + fib(n - 2)  # O(n)',
+      },
+      {
+        name: 'Recursion vs Iteration Tradeoff',
+        useCase: 'Decide when to keep clean recursive code vs convert to an explicit loop/stack',
+        complexity: 'Recursion O(depth) stack · Loop O(1) space',
+        explanation: 'Recursion produces shorter, clearer code on trees/graphs/backtracking, whereas Iteration avoids function-call overhead and eliminates StackOverflow risk on deep linear inputs.',
+      },
     ],
     realWorldExamples: [
       'File system traversal scanning nested folders inside folders.',
@@ -231,11 +247,25 @@ export const RECURSION_SEARCH_SORT_TOPICS: NoteTopic[] = [
       { name: 'Binary Search on Answer', description: 'Searches a monotonic answer space (e.g. minimum shipping capacity).' },
     ],
     operations: [
-      { name: 'Linear Search (Best)', description: 'Target is at index 0.', complexity: 'O(1)' },
-      { name: 'Linear Search (Worst)', description: 'Target missing or at index n - 1.', complexity: 'O(n)' },
-      { name: 'Binary Search (Best)', description: 'Midpoint equals target on first check.', complexity: 'O(1)' },
-      { name: 'Binary Search (Avg/Worst)', description: 'Search interval halves every step.', complexity: 'O(log n)' },
-      { name: 'Iterative Space', description: 'Uses only low, mid, high pointers.', complexity: 'O(1)' },
+      { name: 'Linear Search', syntax: 'for (int i = 0; i < n; i++) if (a[i] == target) return i;', description: 'Works on unsorted lists and linked lists.', complexity: 'O(n)' },
+      { name: 'Iterative Binary Search', syntax: 'Arrays.binarySearch(arr, target);', description: 'Uses low/mid/high pointers on sorted random-access array.', complexity: 'O(log n) · O(1) space' },
+      { name: 'Recursive Binary Search', syntax: 'bs(arr, left, right, target);', description: 'Divides interval recursively via call stack.', complexity: 'O(log n) · O(log n) space' },
+      { name: 'First / Last Occurrence', syntax: 'high = mid - 1 (first) / low = mid + 1 (last)', description: 'Continue binary search after hit to find boundary index.', complexity: 'O(log n)' },
+    ],
+    patterns: [
+      {
+        name: 'Recursive Binary Search',
+        useCase: 'Divide-and-conquer binary search written cleanly with left/right parameters',
+        complexity: 'Time O(log n) · Space O(log n) stack',
+        explanation: 'Base case `left > right` returns -1; recurse left if `arr[mid] > target` else right.',
+        codeJava: 'int binarySearch(int[] arr, int l, int r, int target) {\n    if (l > r) return -1;\n    int mid = l + (r - l) / 2;\n    if (arr[mid] == target) return mid;\n    return (arr[mid] > target) ? binarySearch(arr, l, mid - 1, target)\n                               : binarySearch(arr, mid + 1, r, target);\n}',
+      },
+      {
+        name: 'Binary Search Variants: First, Last & Closest Element',
+        useCase: 'Handle duplicates or locate the closest value when target is absent',
+        complexity: 'Time O(log n) · Space O(1)',
+        explanation: 'Save `ans = mid` and keep shrinking `high = mid - 1` (First Occurrence) or `low = mid + 1` (Last Occurrence). When the loop ends on a miss, `high` and `low` straddle target—pick whichever is closer by absolute difference.',
+      },
     ],
     realWorldExamples: [
       'Git bisect searching commit history in O(log n) builds to isolate a bug.',

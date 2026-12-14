@@ -6,14 +6,20 @@ import {
   Copy,
   History,
   MessageSquarePlus,
+  RotateCcw,
   Send,
   Square,
   Trash2,
   User,
   X,
 } from 'lucide-react';
-import type { ChatMessage, ChatSession, ChatTrack } from '../../types/chat';
-import { CHAT_TRACKS, createNewChatSession, streamChatReply } from '../../services/chatService';
+import type { ChatMessage, ChatSession, ChatThinkingMode, ChatTrack } from '../../types/chat';
+import {
+  CHAT_THINKING_MODES,
+  CHAT_TRACKS,
+  createNewChatSession,
+  streamChatReply,
+} from '../../services/chatService';
 import { ChatMessageContent } from './ChatMessageContent';
 
 interface ChatbotViewProps {
@@ -51,8 +57,15 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
   );
 
   useEffect(() => {
-    scrollBottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [activeSession?.messages.length, activeSession?.messages[activeSession.messages.length - 1]?.text]);
+    scrollBottomRef.current?.scrollIntoView({
+      behavior: streaming ? 'auto' : 'smooth',
+      block: 'end',
+    });
+  }, [
+    streaming,
+    activeSession?.messages.length,
+    activeSession?.messages[activeSession.messages.length - 1]?.text,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -61,8 +74,16 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
   }, []);
 
   const handleNewChat = () => {
-    if (streaming) abortRef.current?.abort();
-    const fresh = createNewChatSession(activeSession?.track ?? 'general');
+    if (streaming) {
+      const controller = abortRef.current;
+      abortRef.current = null;
+      controller?.abort();
+      setStreaming(false);
+    }
+    const fresh = createNewChatSession(
+      activeSession?.track ?? 'general',
+      activeSession?.thinkingMode ?? 'normal',
+    );
     onUpdateSessions((prev) => [fresh, ...prev].slice(0, 12));
     onSelectSession(fresh.id);
     setMobileHistoryOpen(false);
@@ -71,26 +92,37 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
 
   const handleDeleteSession = (id: string) => {
     if (streaming && id === activeSession?.id) {
-      abortRef.current?.abort();
+      const controller = abortRef.current;
+      abortRef.current = null;
+      controller?.abort();
+      setStreaming(false);
     }
-    onUpdateSessions((prev) => {
-      const remaining = prev.filter((s) => s.id !== id);
-      if (remaining.length === 0) {
-        const fresh = createNewChatSession('general');
-        onSelectSession(fresh.id);
-        return [fresh];
-      }
-      if (id === activeSession?.id) {
-        onSelectSession(remaining[0].id);
-      }
-      return remaining;
-    });
+    const remaining = sessions.filter((s) => s.id !== id);
+    if (remaining.length === 0) {
+      const fresh = createNewChatSession('general', activeSession?.thinkingMode ?? 'normal');
+      onUpdateSessions([fresh]);
+      onSelectSession(fresh.id);
+      return;
+    }
+    onUpdateSessions(remaining);
+    if (id === activeSession?.id) {
+      onSelectSession(remaining[0].id);
+    }
   };
 
   const handleChangeTrack = (track: ChatTrack) => {
     if (!activeSession) return;
     onUpdateSessions((prev) =>
       prev.map((s) => (s.id === activeSession.id ? { ...s, track, updatedAt: Date.now() } : s)),
+    );
+  };
+
+  const handleChangeThinkingMode = (thinkingMode: ChatThinkingMode) => {
+    if (!activeSession) return;
+    onUpdateSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSession.id ? { ...s, thinkingMode, updatedAt: Date.now() } : s,
+      ),
     );
   };
 
@@ -105,8 +137,9 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
   };
 
   const handleStop = () => {
-    abortRef.current?.abort();
+    const controller = abortRef.current;
     abortRef.current = null;
+    controller?.abort();
     setStreaming(false);
   };
 
@@ -116,6 +149,7 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
 
     const targetSessionId = activeSession.id;
     const targetTrack = activeSession.track;
+    const targetThinkingMode = activeSession.thinkingMode ?? 'normal';
     const historySnapshot = activeSession.messages
       .filter((m) => !m.error && m.text.trim().length > 0)
       .slice(-16)
@@ -167,6 +201,7 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
         message: text,
         history: historySnapshot,
         track: targetTrack,
+        thinkingMode: targetThinkingMode,
         activeContext: activeContextLabel,
         signal: controller.signal,
         onChunk: (delta) => {
@@ -210,9 +245,114 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
         }),
       );
     } finally {
-      abortRef.current = null;
-      setStreaming(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setStreaming(false);
+      }
     }
+  };
+
+  const handleRetryMessage = (failedMsgId: string) => {
+    if (streaming || !activeSession) return;
+    const failedIdx = activeSession.messages.findIndex((m) => m.id === failedMsgId);
+    if (failedIdx < 0) return;
+
+    let userIdx = -1;
+    let promptToRetry = '';
+    for (let i = failedIdx - 1; i >= 0; i--) {
+      if (activeSession.messages[i].role === 'user') {
+        userIdx = i;
+        promptToRetry = activeSession.messages[i].text;
+        break;
+      }
+    }
+    if (userIdx < 0 || !promptToRetry.trim()) return;
+
+    const targetSessionId = activeSession.id;
+    const targetTrack = activeSession.track;
+    const targetThinkingMode = activeSession.thinkingMode ?? 'normal';
+
+    const historySnapshot = activeSession.messages
+      .slice(0, userIdx)
+      .filter((m) => !m.error && m.text.trim().length > 0)
+      .slice(-16)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    const modelMsgId = failedMsgId;
+
+    onUpdateSessions((prev) =>
+      prev.map((s) =>
+        s.id === targetSessionId
+          ? {
+              ...s,
+              updatedAt: Date.now(),
+              messages: s.messages.map((m) =>
+                m.id === modelMsgId
+                  ? { ...m, text: '', error: undefined, createdAt: Date.now() }
+                  : m,
+              ),
+            }
+          : s,
+      ),
+    );
+
+    setStreaming(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    void streamChatReply({
+      message: promptToRetry,
+      history: historySnapshot,
+      track: targetTrack,
+      thinkingMode: targetThinkingMode,
+      activeContext: activeContextLabel,
+      signal: controller.signal,
+      onChunk: (delta) => {
+        onUpdateSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== targetSessionId) return s;
+            return {
+              ...s,
+              updatedAt: Date.now(),
+              messages: s.messages.map((m) =>
+                m.id === modelMsgId ? { ...m, text: m.text + delta } : m,
+              ),
+            };
+          }),
+        );
+      },
+    })
+      .catch((err) => {
+        const isAbort = err instanceof Error && err.name === 'AbortError';
+        const errMessage = isAbort
+          ? 'Response generation stopped.'
+          : err instanceof Error
+            ? err.message
+            : 'Unable to send chat message.';
+        onUpdateSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== targetSessionId) return s;
+            return {
+              ...s,
+              messages: s.messages.map((m) =>
+                m.id === modelMsgId
+                  ? {
+                      ...m,
+                      text: m.text || (isAbort ? '(Stopped)' : ''),
+                      error: isAbort ? undefined : errMessage,
+                    }
+                  : m,
+              ),
+            };
+          }),
+        );
+      })
+      .finally(() => {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          setStreaming(false);
+        }
+      });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -346,7 +486,7 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
               id="chat-track-select"
               value={activeSession?.track ?? 'general'}
               onChange={(e) => handleChangeTrack(e.target.value as ChatTrack)}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-base sm:text-xs font-medium text-slate-700 dark:text-slate-200"
             >
               {CHAT_TRACKS.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -355,10 +495,27 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
               ))}
             </select>
 
+            <label htmlFor="chat-thinking-select" className="sr-only">
+              Select thinking power
+            </label>
+            <select
+              id="chat-thinking-select"
+              value={activeSession?.thinkingMode ?? 'normal'}
+              onChange={(e) => handleChangeThinkingMode(e.target.value as ChatThinkingMode)}
+              title="Adjust AI reasoning depth (Normal uses upgraded High reasoning)"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 text-base sm:text-xs font-medium text-slate-700 dark:text-slate-200"
+            >
+              {CHAT_THINKING_MODES.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
               onClick={handleNewChat}
-              className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 whitespace-nowrap"
+              className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 min-h-[40px] text-xs font-semibold text-cyan-700 dark:text-cyan-300 whitespace-nowrap"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
               New
@@ -375,7 +532,7 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
                   Ask anything about DSA, Java, Python, or Coding Interviews
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Paste an error traceback, request runnable Java 17 or Python 3 examples, compare algorithm complexities, or practice placement interview questions in a continuous conversation.
+                  Paste an error traceback, request runnable Java 17, C++, Python 3, or JavaScript examples, compare algorithm complexities, practice placement questions, or ask about platform developer Vishal (@vishal).
                 </p>
               </div>
 
@@ -427,9 +584,20 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
                           {msg.text}
                         </p>
                       ) : msg.error ? (
-                        <div className="flex items-start gap-2 text-xs text-rose-600 dark:text-rose-400">
-                          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                          <span>{msg.error}</span>
+                        <div className="space-y-2">
+                          <div className="flex items-start gap-2 text-xs text-rose-600 dark:text-rose-400">
+                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                            <span>{msg.error}</span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={streaming}
+                            onClick={() => handleRetryMessage(msg.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/60 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors disabled:opacity-50"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            Retry
+                          </button>
                         </div>
                       ) : msg.text ? (
                         <ChatMessageContent text={msg.text} />
@@ -490,7 +658,7 @@ export const ChatbotView: React.FC<ChatbotViewProps> = ({
               rows={2}
               placeholder={`Ask ${currentTrackMeta.label}... (Enter to send, Shift+Enter for new line)`}
               aria-label="Chat message input"
-              className="flex-1 min-h-[44px] max-h-36 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 resize-y"
+              className="flex-1 min-h-[44px] max-h-36 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 resize-y"
             />
             {streaming ? (
               <button

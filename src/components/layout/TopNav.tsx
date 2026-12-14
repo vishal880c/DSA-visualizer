@@ -18,6 +18,7 @@ import { SEARCHABLE_CATALOG } from '../../data/catalog';
 import type { LearningStats, ModuleId, SearchableEntry } from '../../types/dsa';
 import { useAuth } from '../../contexts/AuthContext';
 import { GoogleSignInButton } from '../auth/GoogleSignInButton';
+import { NOTE_TOPICS } from '../../data/notes';
 
 interface TopNavProps {
   isDark: boolean;
@@ -27,6 +28,8 @@ interface TopNavProps {
   onNavigateModule: (id: ModuleId) => void;
   onOpenAiTutor: () => void;
   stats: LearningStats;
+  notesCompleted?: number;
+  problemsSolved?: number;
   onResetStats: () => void;
   cloudSyncing?: boolean;
 }
@@ -39,6 +42,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   onNavigateModule,
   onOpenAiTutor,
   stats,
+  notesCompleted = 0,
+  problemsSolved = 0,
   onResetStats,
   cloudSyncing = false,
 }) => {
@@ -116,7 +121,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -157,12 +162,12 @@ export const TopNav: React.FC<TopNavProps> = ({
               />
             </svg>
             <span className="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition-colors">
-              DSA Visualizer
+              DSA Learning Hub
             </span>
           </button>
         </div>
 
-        {/* Zone 2: Live Algorithm Search (Desktop/Tablet) */}
+        {/* Zone 2: Live Topic & Course Search (Desktop/Tablet) */}
         <div ref={searchBoxRef} className="hidden sm:block relative flex-1 max-w-md mx-auto">
           <div className="relative flex items-center">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
@@ -175,8 +180,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Search structures, sorts, trees... (Ctrl+K)"
-              aria-label="Search algorithms and data structures"
+              placeholder="Search notes, C++, Java, Python, JS... (Ctrl+K)"
+              aria-label="Search notes, courses, and coding problems"
               className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-900/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-colors"
             />
           </div>
@@ -185,7 +190,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#0b1124] shadow-2xl overflow-hidden z-50">
               {results.length === 0 ? (
                 <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-                  No matching algorithms found for &ldquo;{query}&rdquo;.
+                  No matching topics or modules found for &ldquo;{query}&rdquo;.
                 </div>
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800/70 max-h-72 overflow-y-auto">
@@ -234,7 +239,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               });
             }}
             aria-label={mobileSearchOpen ? 'Close search bar' : 'Search modules'}
-            className={`sm:hidden p-2 rounded-lg border transition-colors ${
+            className={`sm:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg border transition-colors ${
               mobileSearchOpen
                 ? 'border-cyan-500/60 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300'
                 : 'border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300'
@@ -247,7 +252,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={onOpenAiTutor}
             aria-label="Open Gemini AI Tutor"
-            className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 text-xs font-medium transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 text-xs font-medium transition-colors whitespace-nowrap"
           >
             <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">AI Tutor</span>
@@ -258,7 +263,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Light mode' : 'Dark mode'}
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors"
+            className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -367,15 +372,15 @@ export const TopNav: React.FC<TopNavProps> = ({
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-                  <div className="text-slate-500 dark:text-slate-400">Operations Run</div>
+                  <div className="text-slate-500 dark:text-slate-400">Notes Completed</div>
                   <div className="mt-1 text-base font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                    {stats.operationsRun}
+                    {notesCompleted} / {NOTE_TOPICS.length}
                   </div>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
-                  <div className="text-slate-500 dark:text-slate-400">Modules Explored</div>
+                  <div className="text-slate-500 dark:text-slate-400">Problems Solved</div>
                   <div className="mt-1 text-base font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-                    {stats.modulesExplored.length} / 7
+                    {problemsSolved} / 128
                   </div>
                 </div>
                 <div className="col-span-2 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -453,16 +458,16 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setQuery(e.target.value);
                 setSearchFocused(true);
               }}
-              placeholder="Search structures, Java, Python..."
+              placeholder="Search notes, C++, Java, JS..."
               aria-label="Search modules on phone"
-              className="w-full pl-9 pr-8 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500"
+              className="w-full min-h-[44px] pl-9 pr-10 py-2 text-base sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-1.5 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -473,7 +478,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <div className="absolute left-3 right-3 mt-1.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#0b1124] shadow-2xl overflow-hidden z-50">
               {results.length === 0 ? (
                 <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
-                  No matching algorithms found for &ldquo;{query}&rdquo;.
+                  No matching topics or modules found for &ldquo;{query}&rdquo;.
                 </div>
               ) : (
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800/70 max-h-64 overflow-y-auto">

@@ -374,6 +374,177 @@ export const TopicDiagram: React.FC<TopicDiagramProps> = ({ kind, caption }) => 
             <text x="470" y="24" textAnchor="middle" className="fill-purple-400 text-[11px] font-mono">dp[i-1] + dp[i-2]</text>
           </svg>
         );
+
+      case 'sliding-window':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="Sliding window moving over contiguous array">
+            {[2, 1, 5, 1, 3, 2, 4].map((v, i) => {
+              const inWin = i >= 1 && i <= 3;
+              return (
+                <g key={i} transform={`translate(${75 + i * 70}, 52)`}>
+                  <rect
+                    width="58"
+                    height="48"
+                    rx="7"
+                    className={inWin ? 'fill-cyan-500/20 stroke-cyan-400' : 'fill-slate-500/10 stroke-slate-500/40'}
+                    strokeWidth="1.6"
+                  />
+                  <text x="29" y="30" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[14px] font-mono font-semibold">{v}</text>
+                  <text x="29" y="65" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">[{i}]</text>
+                </g>
+              );
+            })}
+            <rect x="138" y="44" width="214" height="64" rx="10" fill="none" className="stroke-purple-400" strokeWidth="2" strokeDasharray="5 3" />
+            <text x="245" y="30" textAnchor="middle" className="fill-purple-500 dark:fill-purple-300 text-[11px] font-mono font-semibold">Window [left..right] (k = 3, sum = 7)</text>
+            <text x="320" y="144" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[11px] font-mono">Slide: sum += arr[right] - arr[left - 1] → O(n)</text>
+          </svg>
+        );
+
+      case 'two-pointer':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="Opposite direction two pointers on sorted array">
+            {[1, 3, 4, 6, 8, 11].map((v, i) => {
+              const isPtr = i === 1 || i === 4;
+              return (
+                <g key={i} transform={`translate(${92 + i * 78}, 52)`}>
+                  <rect
+                    width="62"
+                    height="48"
+                    rx="7"
+                    className={isPtr ? 'fill-cyan-500/20 stroke-cyan-400' : 'fill-blue-500/10 stroke-blue-500/40'}
+                    strokeWidth="1.6"
+                  />
+                  <text x="31" y="30" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[14px] font-mono font-semibold">{v}</text>
+                </g>
+              );
+            })}
+            <text x="201" y="34" textAnchor="middle" className="fill-cyan-500 text-[11px] font-mono font-semibold">left →</text>
+            <text x="435" y="34" textAnchor="middle" className="fill-purple-400 text-[11px] font-mono font-semibold">← right</text>
+            <text x="320" y="132" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[11px] font-mono">3 + 8 == 11 (target) · O(n) time, O(1) space</text>
+          </svg>
+        );
+
+      case 'trie':
+        return (
+          <svg viewBox="0 0 640 175" className="w-full h-auto" role="img" aria-label="Trie prefix tree storing cat, car, dog">
+            <line x1="320" y1="30" x2="215" y2="75" className="stroke-cyan-400" strokeWidth="1.8" />
+            <line x1="320" y1="30" x2="430" y2="75" className="stroke-purple-400" strokeWidth="1.8" />
+            <line x1="215" y1="75" x2="215" y2="120" className="stroke-cyan-400" strokeWidth="1.8" />
+            <line x1="215" y1="120" x2="155" y2="152" className="stroke-emerald-400" strokeWidth="1.8" />
+            <line x1="215" y1="120" x2="275" y2="152" className="stroke-emerald-400" strokeWidth="1.8" />
+            <line x1="430" y1="75" x2="430" y2="120" className="stroke-purple-400" strokeWidth="1.8" />
+            <line x1="430" y1="120" x2="430" y2="152" className="stroke-emerald-400" strokeWidth="1.8" />
+            <circle cx="320" cy="30" r="16" className="fill-slate-900/90 dark:fill-[#0c1430] stroke-slate-400" strokeWidth="1.8" />
+            <text x="320" y="34" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[10px] font-mono">root</text>
+            {[
+              { x: 215, y: 75, ch: 'c', end: false },
+              { x: 215, y: 120, ch: 'a', end: false },
+              { x: 155, y: 152, ch: 't*', end: true },
+              { x: 275, y: 152, ch: 'r*', end: true },
+              { x: 430, y: 75, ch: 'd', end: false },
+              { x: 430, y: 120, ch: 'o', end: false },
+              { x: 430, y: 152, ch: 'g*', end: true },
+            ].map((n, i) => (
+              <g key={i}>
+                <circle cx={n.x} cy={n.y} r="15" className={n.end ? 'fill-emerald-500/20 stroke-emerald-400' : 'fill-cyan-500/15 stroke-cyan-400'} strokeWidth="1.8" />
+                <text x={n.x} y={n.y + 4} textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono font-semibold">{n.ch}</text>
+              </g>
+            ))}
+          </svg>
+        );
+
+      case 'intervals':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="Overlapping intervals merged on sorted timeline">
+            <line x1="50" y1="126" x2="590" y2="126" className="stroke-slate-400/60" strokeWidth="1.5" />
+            <rect x="75" y="28" width="130" height="22" rx="6" className="fill-cyan-500/20 stroke-cyan-400" strokeWidth="1.5" />
+            <text x="140" y="43" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono">[1, 3]</text>
+            <rect x="155" y="56" width="150" height="22" rx="6" className="fill-cyan-500/20 stroke-cyan-400" strokeWidth="1.5" />
+            <text x="230" y="71" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono">[2, 6]</text>
+            <rect x="75" y="92" width="230" height="22" rx="6" className="fill-emerald-500/25 stroke-emerald-400" strokeWidth="1.6" />
+            <text x="190" y="107" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-200 text-[11px] font-mono font-semibold">Merged → [1, 6]</text>
+            <rect x="390" y="92" width="140" height="22" rx="6" className="fill-purple-500/20 stroke-purple-400" strokeWidth="1.5" />
+            <text x="460" y="107" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono">[8, 10]</text>
+            <text x="320" y="149" textAnchor="middle" className="fill-slate-500 text-[11px] font-mono">Overlap check: a1 &lt;= b2 &amp;&amp; b1 &lt;= a2</text>
+          </svg>
+        );
+
+      case 'backtracking':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="Backtracking decision tree with pruning">
+            <line x1="320" y1="30" x2="180" y2="82" className="stroke-cyan-400" strokeWidth="1.8" />
+            <line x1="320" y1="30" x2="460" y2="82" className="stroke-rose-400" strokeWidth="1.8" strokeDasharray="4 3" />
+            <line x1="180" y1="82" x2="115" y2="132" className="stroke-emerald-400" strokeWidth="1.8" />
+            <line x1="180" y1="82" x2="245" y2="132" className="stroke-rose-400" strokeWidth="1.8" strokeDasharray="4 3" />
+            <rect x="275" y="14" width="90" height="28" rx="7" className="fill-cyan-500/15 stroke-cyan-400" strokeWidth="1.5" />
+            <text x="320" y="32" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono">[ ]</text>
+            <rect x="135" y="68" width="90" height="28" rx="7" className="fill-cyan-500/15 stroke-cyan-400" strokeWidth="1.5" />
+            <text x="180" y="86" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[11px] font-mono">Choose +</text>
+            <rect x="415" y="68" width="90" height="28" rx="7" className="fill-rose-500/15 stroke-rose-400" strokeWidth="1.5" />
+            <text x="460" y="86" textAnchor="middle" className="fill-rose-500 text-[11px] font-mono">Prune ×</text>
+            <rect x="70" y="120" width="90" height="28" rx="7" className="fill-emerald-500/20 stroke-emerald-400" strokeWidth="1.5" />
+            <text x="115" y="138" textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-300 text-[11px] font-mono">Goal ✓</text>
+            <rect x="200" y="120" width="90" height="28" rx="7" className="fill-rose-500/15 stroke-rose-400" strokeWidth="1.5" />
+            <text x="245" y="138" textAnchor="middle" className="fill-rose-500 text-[11px] font-mono">Undo ↩</text>
+          </svg>
+        );
+
+      case 'dp-2d':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="2D Dynamic Programming grid dependencies">
+            {[0, 1, 2, 3].map((r) =>
+              [0, 1, 2, 3, 4].map((c) => {
+                const isTarget = r === 2 && c === 3;
+                const isDep = (r === 1 && c === 3) || (r === 2 && c === 2) || (r === 1 && c === 2);
+                return (
+                  <g key={`${r}-${c}`} transform={`translate(${165 + c * 58}, ${18 + r * 32})`}>
+                    <rect
+                      width="52"
+                      height="28"
+                      rx="5"
+                      className={
+                        isTarget
+                          ? 'fill-purple-500/25 stroke-purple-400'
+                          : isDep
+                            ? 'fill-cyan-500/20 stroke-cyan-400'
+                            : 'fill-slate-500/10 stroke-slate-500/35'
+                      }
+                      strokeWidth="1.4"
+                    />
+                    <text x="26" y="18" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[10px] font-mono">
+                      {isTarget ? 'dp[i][j]' : isDep ? 'prev' : `${r},${c}`}
+                    </text>
+                  </g>
+                );
+              }),
+            )}
+            <text x="320" y="156" textAnchor="middle" className="fill-purple-500 dark:fill-purple-300 text-[11px] font-mono">dp[i][j] depends on dp[i-1][j], dp[i][j-1], and dp[i-1][j-1]</text>
+          </svg>
+        );
+
+      case 'bit-manipulation':
+        return (
+          <svg viewBox="0 0 640 165" className="w-full h-auto" role="img" aria-label="Bitwise AND and Shift binary bit positions">
+            {[128, 64, 32, 16, 8, 4, 2, 1].map((pow, idx) => {
+              const bit = [0, 0, 0, 0, 1, 1, 0, 1][idx];
+              return (
+                <g key={pow} transform={`translate(${76 + idx * 62}, 42)`}>
+                  <text x="26" y="-8" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono">2^{7 - idx}</text>
+                  <rect
+                    width="52"
+                    height="46"
+                    rx="7"
+                    className={bit === 1 ? 'fill-cyan-500/20 stroke-cyan-400' : 'fill-slate-500/10 stroke-slate-500/40'}
+                    strokeWidth="1.5"
+                  />
+                  <text x="26" y="29" textAnchor="middle" className="fill-slate-900 dark:fill-white text-[15px] font-mono font-bold">{bit}</text>
+                </g>
+              );
+            })}
+            <text x="320" y="122" textAnchor="middle" className="fill-cyan-600 dark:fill-cyan-400 text-[11px] font-mono font-semibold">13 in binary = 1101 · (13 &amp; 1) == 1 → Odd</text>
+            <text x="320" y="144" textAnchor="middle" className="fill-slate-500 text-[11px] font-mono">n &lt;&lt; 1 = 26 (×2) · n &gt;&gt; 1 = 6 (÷2) · All in O(1)</text>
+          </svg>
+        );
     }
   };
 
