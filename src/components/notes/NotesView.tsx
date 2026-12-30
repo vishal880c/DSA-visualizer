@@ -268,11 +268,11 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {mobileTopicsOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60"
+            className="anim-page-enter fixed inset-0 bg-black/60 backdrop-blur-[2px]"
             onClick={() => setMobileTopicsOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-80 max-w-[85vw] h-full border-r border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+          <aside className="anim-drawer-left relative z-10 w-80 max-w-[85vw] h-full border-r border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
             {topicBrowserBody}
           </aside>
         </div>
@@ -280,7 +280,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
       {/* Main Reading Workspace */}
       <div ref={articleScrollRef} className="flex-1 min-w-0 overflow-y-auto p-3.5 sm:p-6 lg:p-8">
-        <article className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-10">
+        <article key={activeTopic.id} className="anim-fade-up max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-10">
           {/* Mobile Topic Switcher Bar */}
           <div className="space-y-2 lg:hidden">
             <div className="flex items-center justify-between gap-2">

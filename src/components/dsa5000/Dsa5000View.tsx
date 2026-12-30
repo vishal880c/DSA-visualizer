@@ -311,7 +311,7 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
       className="h-full overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6 pb-24 sm:pb-24 space-y-4"
     >
       {/* Top Hero Banner */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-white via-slate-50 to-indigo-50/70 dark:from-[#091229] dark:via-[#081024] dark:to-[#131036] p-4 sm:p-5 shadow-sm">
+      <section className="anim-fade-up relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-white via-slate-50 to-indigo-50/70 dark:from-[#091229] dark:via-[#081024] dark:to-[#131036] p-4 sm:p-5 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
@@ -352,7 +352,7 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
 
         {/* Expandable 5000 Roadmap View */}
         {roadmapOpen && (
-          <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="anim-scale-in mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 20-Batch Mastery Roadmap (Q1 – Q5000 · Click any batch to jump)
@@ -421,14 +421,15 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
 
       {/* 5 Tier Filter Cards Row */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        {tierCards.map((card) => {
+        {tierCards.map((card, idx) => {
           const isActive = tierFilter === card.id;
           return (
             <button
               key={card.id}
               type="button"
+              style={{ '--stagger': idx } as React.CSSProperties}
               onClick={() => setTierFilter(card.id)}
-              className={`text-left rounded-xl border p-3.5 transition-all ${
+              className={`anim-stagger interactive-lift text-left rounded-xl border p-3.5 ${
                 isActive
                   ? card.activeRing
                   : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#080e22] hover:border-slate-300 dark:hover:border-slate-700'
@@ -634,7 +635,7 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
                 </button>
               </div>
             ) : (
-              pageItems.map((item) => {
+              pageItems.map((item, idx) => {
                 const isSelected = item.id === selectedSummary.id;
                 const itemSolved = solvedSet.has(item.id);
                 const visibleCompanies = item.companies.slice(0, 3);
@@ -643,8 +644,9 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
                   <button
                     key={item.id}
                     type="button"
+                    style={{ '--stagger': Math.min(idx, 10) } as React.CSSProperties}
                     onClick={() => handleSelectProblem(item)}
-                    className={`w-full text-left rounded-2xl border p-3.5 transition-all space-y-2 ${
+                    className={`anim-stagger interactive-lift w-full text-left rounded-2xl border p-3.5 space-y-2 ${
                       isSelected
                         ? 'border-cyan-500 bg-cyan-500/8 shadow-[0_0_20px_rgba(6,182,212,0.14)]'
                         : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#080e22] hover:border-slate-300 dark:hover:border-slate-700'
@@ -839,6 +841,8 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
             })}
           </div>
 
+          {/* Animated Tab Content Stage */}
+          <div key={`${selectedSummary.id}-${activeTab}`} className="anim-fade-up space-y-4">
           {/* TAB 1: PROBLEM & HINTS (includes Problem, Test Cases, Constraints, Core Intuition, Hints & Complete Solution Code) */}
           {activeTab === 'problem' && (
             <div className="space-y-4">
@@ -1210,6 +1214,7 @@ export const Dsa5000View: React.FC<Dsa5000ViewProps> = ({
               />
             </div>
           )}
+          </div>
         </section>
       </div>
     </div>

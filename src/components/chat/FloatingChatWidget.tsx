@@ -314,7 +314,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
         onClick={() => setOpen(true)}
         aria-label="Open AI Chatbot"
         title="Open AI Chatbot"
-        className="fixed bottom-4 right-4 z-40 h-11 px-3.5 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg border border-cyan-400/40 inline-flex items-center gap-2 text-xs font-semibold transition-transform active:scale-95"
+        className="interactive-lift fixed bottom-4 right-4 z-40 h-11 px-3.5 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg border border-cyan-400/40 inline-flex items-center gap-2 text-xs font-semibold"
       >
         <MessageSquare className="w-4 h-4" />
         <span className="hidden sm:inline">AI Chat</span>
@@ -326,7 +326,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
     <div
       role="dialog"
       aria-label="AI Chatbot Drawer"
-      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[410px] h-[78dvh] sm:h-[580px] z-50 rounded-2xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#090f24] shadow-2xl flex flex-col overflow-hidden"
+      className="anim-scale-in fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[410px] h-[78dvh] sm:h-[580px] z-50 rounded-2xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#090f24] shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="shrink-0 px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#070b1a] flex items-center justify-between gap-2">

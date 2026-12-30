@@ -1,16 +1,35 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, .aurora, .aurora *));
 
 @layer base {
   :root {
-    --font-display: 'Outfit', system-ui, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Pure Studio recommended palette */
+    --studio-black: #090909;
+    --studio-white: #ffffff;
+    --studio-canvas: #f7f8fa;
+    --studio-light-grey: #e5e7eb;
+    --studio-blue: #2563eb;
+    --studio-silver: #a1a1aa;
+    --studio-charcoal: #18181b;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overscroll-behavior-x: none;
+    letter-spacing: -0.011em;
   }
 
   button, a, [role="button"], select, input[type="range"] {
@@ -19,12 +38,355 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
   }
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
   }
+}
+
+/* ============================================================
+   Pure Studio Light Theme (Default)
+   Palette: Deep Black (#090909), Pure White (#FFFFFF),
+   Light Grey (#E5E7EB), Electric Blue (#2563EB),
+   Silver Grey (#A1A1AA), Charcoal (#18181B)
+   ============================================================ */
+html:not(.dark):not(.aurora) {
+  color-scheme: light;
+
+  --color-slate-50: #f7f8fa;
+  --color-slate-100: #f2f4f7;
+  --color-slate-200: #e5e7eb;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #27272a;
+  --color-slate-900: #18181b;
+  --color-slate-950: #090909;
+
+  /* Map primary cool accents to Electric Blue (#2563EB) for cohesive restraint */
+  --color-cyan-50: #eff6ff;
+  --color-cyan-100: #dbeafe;
+  --color-cyan-200: #bfdbfe;
+  --color-cyan-300: #93c5fd;
+  --color-cyan-400: #3b82f6;
+  --color-cyan-500: #2563eb;
+  --color-cyan-600: #2563eb;
+  --color-cyan-700: #1d4ed8;
+  --color-cyan-800: #1e40af;
+
+  --color-sky-400: #3b82f6;
+  --color-sky-500: #2563eb;
+  --color-sky-600: #1d4ed8;
+}
+
+html:not(.dark):not(.aurora) body {
+  background-color: #f7f8fa;
+  color: #090909;
+}
+
+.studio-accent-gradient {
+  background: linear-gradient(90deg, #2563eb 0%, #6366f1 52%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .studio-accent-gradient {
+  background: linear-gradient(90deg, #60a5fa 0%, #a5b4fc 52%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.aurora .studio-accent-gradient {
+  background: linear-gradient(90deg, #a9ced4 0%, #b5a9d6 52%, #e6c5ce 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.studio-hero-image-frame {
+  background: #ffffff;
+}
+
+html.dark .studio-hero-image-frame,
+html.aurora .studio-hero-image-frame {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 251, 0.94) 100%);
+}
+
+/* ============================================================
+   Pure Black Theme (Replaces Dark Navy)
+   Palette: True Black (#050505), Deep Black (#090909),
+   Charcoal (#18181B), Graphite (#27272A),
+   Electric Blue (#2563EB), Silver Grey (#A1A1AA)
+   ============================================================ */
+html.dark:not(.aurora) {
+  color-scheme: dark;
+
+  /* True neutral zinc/black scale — zero navy blue cast */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #27272a;
+  --color-slate-900: #18181b;
+  --color-slate-950: #090909;
+
+  /* Crisp Electric Blue accents on pure black */
+  --color-cyan-200: #bfdbfe;
+  --color-cyan-300: #93c5fd;
+  --color-cyan-400: #60a5fa;
+  --color-cyan-500: #3b82f6;
+  --color-cyan-600: #2563eb;
+  --color-cyan-700: #1d4ed8;
+}
+
+html.dark:not(.aurora) body {
+  background-color: #050505;
+  color: #f4f4f5;
+}
+
+/* Replace all arbitrary dark navy hex utilities with pure black / charcoal */
+html.dark:not(.aurora) [class*="dark:bg-[#050816]"] {
+  background-color: #050505;
+}
+
+html.dark:not(.aurora) [class*="dark:bg-[#070b1a]"] {
+  background-color: #090909;
+}
+
+html.dark:not(.aurora) [class*="dark:bg-[#060b1b]"],
+html.dark:not(.aurora) [class*="dark:bg-[#060a18]"],
+html.dark:not(.aurora) [class*="dark:bg-[#070d1f]"],
+html.dark:not(.aurora) [class*="dark:bg-[#070d20]"] {
+  background-color: #0c0c0e;
+}
+
+html.dark:not(.aurora) [class*="dark:bg-[#080e22]"],
+html.dark:not(.aurora) [class*="dark:bg-[#081523]"] {
+  background-color: #111113;
+}
+
+html.dark:not(.aurora) [class*="dark:bg-[#090f24]"],
+html.dark:not(.aurora) [class*="dark:bg-[#090f22]"],
+html.dark:not(.aurora) [class*="dark:bg-[#091226]"] {
+  background-color: #121215;
+}
+
+html.dark:not(.aurora) [class*="dark:bg-[#0b1124]"] {
+  background-color: #18181b;
+}
+
+html.dark:not(.aurora) [class*="dark:from-[#0a1026]"],
+html.dark:not(.aurora) [class*="dark:from-[#091229]"],
+html.dark:not(.aurora) [class*="dark:from-[#0b1124]"] {
+  background-image: linear-gradient(
+    135deg,
+    #141416 0%,
+    #0e0e10 55%,
+    #090909 100%
+  );
+}
+
+html.dark:not(.aurora) ::selection {
+  background: rgba(37, 99, 235, 0.38);
+  color: #fafafa;
+}
+
+html.dark:not(.aurora) ::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.28);
+}
+
+html.dark:not(.aurora) ::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 165, 250, 0.55);
+}
+
+/* ============================================================
+   Soft Aurora Theme
+   Palette: Dusty Blue (#52678a), Periwinkle (#899ac5),
+   Muted Lavender (#b5a9d6), Glacier Mist (#a9ced4),
+   Sage Mint (#b9d8cb), Blush Pink (#e6c5ce)
+   ============================================================ */
+html.aurora {
+  color-scheme: dark;
+
+  --aurora-dusty: #52678a;
+  --aurora-periwinkle: #899ac5;
+  --aurora-lavender: #b5a9d6;
+  --aurora-mist: #a9ced4;
+  --aurora-sage: #b9d8cb;
+  --aurora-blush: #e6c5ce;
+
+  /* Remap Tailwind v4 design tokens natively */
+  --color-cyan-200: #d4e8ec;
+  --color-cyan-300: #a9ced4;
+  --color-cyan-400: #899ac5;
+  --color-cyan-500: #667fa8;
+  --color-cyan-600: #52678a;
+  --color-cyan-700: #435573;
+
+  --color-sky-300: #b8d8de;
+  --color-sky-400: #a9ced4;
+  --color-sky-500: #7f9cc4;
+  --color-sky-600: #52678a;
+
+  --color-blue-300: #b8c4e0;
+  --color-blue-400: #899ac5;
+  --color-blue-500: #6a7fae;
+  --color-blue-600: #52678a;
+  --color-blue-700: #435573;
+
+  --color-indigo-200: #ddd6ee;
+  --color-indigo-300: #b5a9d6;
+  --color-indigo-400: #a496cb;
+  --color-indigo-500: #7e72a8;
+  --color-indigo-600: #635a8a;
+  --color-indigo-700: #4f4870;
+
+  --color-purple-200: #e2dbf2;
+  --color-purple-300: #b5a9d6;
+  --color-purple-400: #a799cd;
+  --color-purple-500: #8576ae;
+  --color-purple-600: #675b8f;
+
+  --color-violet-200: #e2dbf2;
+  --color-violet-300: #b5a9d6;
+  --color-violet-400: #a799cd;
+  --color-violet-500: #8576ae;
+  --color-violet-600: #675b8f;
+
+  --color-emerald-200: #d9ece4;
+  --color-emerald-300: #b9d8cb;
+  --color-emerald-400: #99c4b2;
+  --color-emerald-500: #638f7e;
+  --color-emerald-600: #466b5e;
+  --color-emerald-700: #38574c;
+
+  --color-teal-300: #b9d8cb;
+  --color-teal-400: #a9ced4;
+  --color-teal-500: #6e9996;
+  --color-teal-600: #4c7371;
+
+  --color-rose-200: #f3e0e5;
+  --color-rose-300: #e6c5ce;
+  --color-rose-400: #d6a4b3;
+  --color-rose-500: #a97383;
+  --color-rose-600: #855563;
+  --color-rose-700: #6b434f;
+
+  --color-pink-300: #e6c5ce;
+  --color-pink-400: #d8a9b6;
+  --color-pink-500: #b17b8a;
+
+  --color-amber-200: #f2dfe4;
+  --color-amber-300: #e6c5ce;
+  --color-amber-400: #d9b6c0;
+  --color-amber-500: #aa818d;
+  --color-amber-600: #845e69;
+
+  --color-orange-400: #d8a9b6;
+  --color-orange-500: #aa7b89;
+
+  /* Harmonized calm charcoal-slate neutrals */
+  --color-slate-100: #f1f3f8;
+  --color-slate-200: #dee3ed;
+  --color-slate-300: #c4ccdc;
+  --color-slate-400: #9ba6bc;
+  --color-slate-500: #76829b;
+  --color-slate-600: #55617a;
+  --color-slate-700: #333c52;
+  --color-slate-800: #232a3c;
+  --color-slate-900: #151a26;
+  --color-slate-950: #0c0f16;
+}
+
+html.aurora body {
+  background-color: #0b0e14;
+  background-image:
+    radial-gradient(64rem 38rem at 8% -4%, rgba(82, 103, 138, 0.22), transparent 62%),
+    radial-gradient(52rem 34rem at 92% 6%, rgba(181, 169, 214, 0.16), transparent 60%),
+    radial-gradient(48rem 32rem at 24% 100%, rgba(185, 216, 203, 0.11), transparent 60%),
+    radial-gradient(44rem 30rem at 88% 96%, rgba(230, 197, 206, 0.12), transparent 58%);
+  background-attachment: fixed;
+  color: #f1f3f8;
+}
+
+/* Harmonize arbitrary navy hex utility classes when Soft Aurora is active */
+html.aurora [class*="dark:bg-[#050816]"] {
+  background-color: #0b0e14;
+}
+
+html.aurora [class*="dark:bg-[#070b1a]"] {
+  background-color: rgba(15, 19, 29, 0.94);
+}
+
+html.aurora [class*="dark:bg-[#060b1b]"],
+html.aurora [class*="dark:bg-[#060a18]"],
+html.aurora [class*="dark:bg-[#070d1f]"],
+html.aurora [class*="dark:bg-[#070d20]"] {
+  background-color: rgba(14, 18, 28, 0.92);
+}
+
+html.aurora [class*="dark:bg-[#080e22]"],
+html.aurora [class*="dark:bg-[#081523]"] {
+  background-color: rgba(19, 24, 36, 0.92);
+}
+
+html.aurora [class*="dark:bg-[#090f24]"],
+html.aurora [class*="dark:bg-[#090f22]"],
+html.aurora [class*="dark:bg-[#091226]"] {
+  background-color: rgba(21, 26, 38, 0.95);
+}
+
+html.aurora [class*="dark:bg-[#0b1124]"] {
+  background-color: rgba(25, 31, 46, 0.98);
+}
+
+/* Aurora hero / banner gradient panels */
+html.aurora [class*="dark:from-[#0a1026]"],
+html.aurora [class*="dark:from-[#091229]"],
+html.aurora [class*="dark:from-[#0b1124]"] {
+  background-image: linear-gradient(
+    130deg,
+    rgba(22, 27, 41, 0.96) 0%,
+    rgba(18, 23, 35, 0.95) 48%,
+    rgba(35, 31, 52, 0.94) 100%
+  );
+}
+
+/* Soft Aurora selection & scrollbar */
+html.aurora ::selection {
+  background: rgba(181, 169, 214, 0.35);
+  color: #f8f9fc;
+}
+
+html.aurora ::-webkit-scrollbar-thumb {
+  background: rgba(137, 154, 197, 0.32);
+}
+
+html.aurora ::-webkit-scrollbar-thumb:hover {
+  background: rgba(181, 169, 214, 0.55);
+}
+
+/* Soft Aurora multi-swatch utility bar */
+.aurora-swatch-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .tabular-nums {
@@ -57,4 +419,190 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.5);
+}
+
+/* ============================================================
+   GPU-Composited Motion Choreography (transform / opacity only)
+   ============================================================ */
+@keyframes animPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes animFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes animFadeSlideRight {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes animScaleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes animDrawerLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes animAmbientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) scale(1.05);
+  }
+}
+
+@keyframes animAmbientFloatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14px, 12px, 0) scale(0.96);
+  }
+}
+
+@keyframes animGradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.anim-page-enter {
+  animation: animPageEnter 240ms var(--ease-expo-out) both;
+}
+
+.anim-fade-up {
+  animation: animFadeSlideUp 280ms var(--ease-expo-out) both;
+}
+
+.anim-fade-right {
+  animation: animFadeSlideRight 240ms var(--ease-expo-out) both;
+}
+
+.anim-scale-in {
+  animation: animScaleIn 200ms var(--ease-expo-out) both;
+}
+
+.anim-drawer-left {
+  animation: animDrawerLeft 220ms var(--ease-expo-out) both;
+}
+
+.anim-float-slow {
+  animation: animAmbientFloat 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-float-slow-reverse {
+  animation: animAmbientFloatReverse 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-gradient-pan {
+  background-size: 200% 200%;
+  animation: animGradientShift 8s ease-in-out infinite;
+}
+
+/* Interactive Card & Button Motion */
+.interactive-lift {
+  transition:
+    transform 180ms var(--ease-expo-out),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.interactive-lift:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.interactive-lift:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+.interactive-press {
+  transition:
+    transform 150ms var(--ease-expo-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.interactive-press:active {
+  transform: scale(0.97);
+}
+
+/* Stagger helpers using CSS custom property --stagger (index 0..12) */
+.anim-stagger {
+  animation: animFadeSlideUp 280ms var(--ease-expo-out) both;
+  animation-delay: calc(min(var(--stagger, 0), 12) * 32ms);
+}
+
+/* Respect accessibility reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .anim-page-enter,
+  .anim-fade-up,
+  .anim-fade-right,
+  .anim-scale-in,
+  .anim-drawer-left,
+  .anim-float-slow,
+  .anim-float-slow-reverse,
+  .anim-gradient-pan,
+  .anim-stagger {
+    animation: none !important;
+  }
+
+  .interactive-lift,
+  .interactive-press {
+    transition: none !important;
+  }
+
+  .interactive-lift:hover,
+  .interactive-lift:active,
+  .interactive-press:active {
+    transform: none !important;
+  }
 }

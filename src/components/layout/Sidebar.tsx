@@ -15,6 +15,10 @@ import {
   Mail,
   FolderOpen,
   Flame,
+  CalendarDays,
+  Timer,
+  Server,
+  BookmarkCheck,
   Settings,
   X,
 } from 'lucide-react';
@@ -35,6 +39,10 @@ const NAV_ITEMS: Array<{ id: ModuleId; label: string; icon: React.ComponentType<
   { id: 'problems', label: 'Coding Problems', icon: Terminal },
   { id: 'logic-questions', label: 'Logic Questions', icon: FolderOpen },
   { id: 'dsa-5000', label: '5,000 DSA Bank', icon: Flame },
+  { id: 'streak', label: 'Study Streak', icon: CalendarDays },
+  { id: 'mock-interview', label: 'Mock Interview', icon: Timer },
+  { id: 'system-design', label: 'System Design & CS', icon: Server },
+  { id: 'revision-queue', label: 'Revision & Bookmarks', icon: BookmarkCheck },
   { id: 'java-course', label: 'Java Full Course', icon: GraduationCap },
   { id: 'python-course', label: 'Python Full Course', icon: TerminalSquare },
   { id: 'spring-boot-course', label: 'Spring Boot Full Course', icon: Layers },
@@ -77,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto" aria-label="DSA Modules">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto" aria-label="DSA Modules">
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const active = activeModule === item.id;
@@ -89,15 +97,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onSelectModule(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+              className={`group interactive-press w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap ${
                 active
-                  ? 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border border-cyan-500/35 shadow-[0_0_16px_rgba(6,182,212,0.12)]'
-                  : 'text-slate-600 dark:text-slate-400 border border-transparent hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                  ? 'bg-[#090909] text-white dark:bg-cyan-500/12 dark:text-cyan-300 dark:border dark:border-cyan-500/35 dark:shadow-[0_0_16px_rgba(6,182,212,0.12)]'
+                  : 'text-[#52525B] dark:text-slate-400 border border-transparent hover:bg-[#F2F4F7] dark:hover:bg-slate-800/60 hover:text-[#090909] dark:hover:text-slate-100'
               }`}
             >
               <Icon
-                className={`w-4 h-4 shrink-0 ${
-                  active ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-400 dark:text-slate-500'
+                className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                  active ? 'text-white dark:text-cyan-400' : 'text-[#71717A] dark:text-slate-500 group-hover:text-[#090909] dark:group-hover:text-slate-200'
                 }`}
               />
               <span className="truncate">{item.label}</span>
@@ -106,12 +114,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800/80 px-2 space-y-1.5">
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+      <div className="pt-3 mt-3 border-t border-[#E5E7EB] dark:border-slate-800/80 px-2 space-y-1.5">
+        <p className="text-[11px] text-[#71717A] dark:text-slate-400 leading-relaxed">
           Notes · C++, Java, Python, JS &amp; Spring Boot · Compiler &amp; Prep
         </p>
-        <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-          made by <span className="text-cyan-600 dark:text-cyan-400">@vishal</span>😁
+        <p className="text-[11px] font-medium text-[#52525B] dark:text-slate-300">
+          made by <span className="text-[#090909] dark:text-cyan-400 font-semibold">@vishal</span>
         </p>
       </div>
     </div>
@@ -120,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop docked sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 border-r border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-[#070b1a]/90">
+      <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 border-r border-[#E5E7EB] dark:border-slate-800/90 bg-white dark:bg-[#070b1a]/90">
         {renderNavContent()}
       </aside>
 
@@ -128,11 +136,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] anim-page-enter"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] h-full bg-white dark:bg-[#070b1a] border-r border-slate-200 dark:border-slate-800 shadow-2xl">
+          <aside className="anim-drawer-left relative z-10 w-64 max-w-[80vw] h-full bg-white dark:bg-[#070b1a] border-r border-[#E5E7EB] dark:border-slate-800 shadow-2xl">
             {renderNavContent()}
           </aside>
         </div>

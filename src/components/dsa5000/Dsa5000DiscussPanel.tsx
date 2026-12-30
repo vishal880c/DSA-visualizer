@@ -187,7 +187,7 @@ export const Dsa5000DiscussPanel: React.FC<Dsa5000DiscussPanelProps> = ({
         )}
 
         {aiResult && (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b1a] p-3.5 space-y-2.5 text-xs">
+          <div className="anim-scale-in rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#070b1a] p-3.5 space-y-2.5 text-xs">
             {aiResult.title && (
               <p className="font-bold text-slate-900 dark:text-white">{aiResult.title}</p>
             )}
@@ -306,7 +306,7 @@ export const Dsa5000DiscussPanel: React.FC<Dsa5000DiscussPanelProps> = ({
                   )}
                 </button>
                 {isOpen && (
-                  <div className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white dark:bg-[#070b1a]">
+                  <div className="anim-fade-up px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-white dark:bg-[#070b1a]">
                     {item.answer}
                   </div>
                 )}
@@ -372,12 +372,13 @@ export const Dsa5000DiscussPanel: React.FC<Dsa5000DiscussPanelProps> = ({
         </form>
 
         <div className="space-y-2.5">
-          {allDiscussions.map((post) => {
+          {allDiscussions.map((post, idx) => {
             const isOwned = post.author === 'You';
             return (
               <article
                 key={post.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3.5 space-y-1.5"
+                style={{ '--stagger': idx } as React.CSSProperties}
+                className="anim-stagger rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3.5 space-y-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-0.5">

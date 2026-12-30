@@ -5,6 +5,10 @@ export type ModuleId =
   | 'problems'
   | 'logic-questions'
   | 'dsa-5000'
+  | 'streak'
+  | 'mock-interview'
+  | 'system-design'
+  | 'revision-queue'
   | 'java-course'
   | 'python-course'
   | 'javascript-course'
@@ -17,6 +21,8 @@ export type ModuleId =
   | 'settings';
 
 export type CodeLanguage = 'java' | 'python';
+
+export type AppTheme = 'aurora' | 'dark' | 'light';
 
 export interface SearchableEntry {
   id: string;

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Bot,
   ClipboardCheck,
@@ -13,7 +14,16 @@ import {
   TerminalSquare,
   Cpu,
   Flame,
+  Zap,
+  ShieldCheck,
+  Compass,
+  CalendarDays,
+  Timer,
+  Server,
+  BookmarkCheck,
 } from 'lucide-react';
+import dsaLightImg from '../../assets/images/dsa_algorithms_light_1798635343085.jpg';
+import dsaDarkImg from '../../assets/images/dsa_algorithms_dark_1798635342429.jpg';
 import type { LearningStats, ModuleId } from '../../types/dsa';
 import { ComplexityMatrix } from '../dashboard/ComplexityMatrix';
 import { ContactSection } from '../common/ContactSection';
@@ -38,8 +48,8 @@ interface WorkspaceModuleCard {
   title: string;
   category: string;
   summary: string;
-  badge: string;
-  accent: string;
+  countLabel: string;
+  iconBg: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -48,18 +58,18 @@ const WORKSPACE_MODULES: WorkspaceModuleCard[] = [
     id: 'notes',
     title: 'Learning Notes',
     category: 'DSA Curriculum',
-    summary: `${NOTE_TOPICS.length} comprehensive guides covering complexity, arrays, sliding window, two pointers, tries, intervals, trees, graphs, backtracking, DP, and bit manipulation.`,
-    badge: `${NOTE_TOPICS.length} Topics`,
-    accent: 'text-purple-600 dark:text-purple-400 border-purple-500/25 hover:border-purple-500/55',
+    summary: `${NOTE_TOPICS.length} structured guides covering complexity, arrays, sliding window, two pointers, tries, trees, graphs, backtracking, DP, and bit manipulation.`,
+    countLabel: `${NOTE_TOPICS.length} Topics`,
+    iconBg: 'bg-blue-50 text-[#2563EB] dark:bg-purple-500/15 dark:text-purple-300',
     icon: BookOpen,
   },
   {
     id: 'placement',
     title: 'Placement MCQs',
     category: 'Mock Tests & Drills',
-    summary: '1,600 curated MCQs across 16 DSA topics with Daily 20 challenges, company patterns, and AI explanations.',
-    badge: '1,600 MCQs',
-    accent: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:border-emerald-500/55',
+    summary: '1,600 curated MCQs across 16 DSA topics with Daily 20 challenges, company patterns, and clear solution explanations.',
+    countLabel: '1,600 MCQs',
+    iconBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
     icon: ClipboardCheck,
   },
   {
@@ -67,8 +77,8 @@ const WORKSPACE_MODULES: WorkspaceModuleCard[] = [
     title: 'Coding Problems',
     category: 'Company Practice Sheet',
     summary: '128 interview problems linked to LeetCode, GFG, CodeChef, and HackerRank with Java & Python solutions.',
-    badge: '128 Problems',
-    accent: 'text-amber-600 dark:text-amber-400 border-amber-500/25 hover:border-amber-500/55',
+    countLabel: '128 Problems',
+    iconBg: 'bg-zinc-100 text-[#18181B] dark:bg-amber-500/15 dark:text-amber-300',
     icon: Terminal,
   },
   {
@@ -76,62 +86,98 @@ const WORKSPACE_MODULES: WorkspaceModuleCard[] = [
     title: 'Logic Questions',
     category: 'Phased Logic Builder',
     summary: '280 progressive logic-building challenges across 6 phases from conditionals and loops to recursion and arrays.',
-    badge: '280 Questions',
-    accent: 'text-indigo-600 dark:text-indigo-400 border-indigo-500/25 hover:border-indigo-500/55',
+    countLabel: '280 Questions',
+    iconBg: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
     icon: FolderOpen,
   },
   {
     id: 'dsa-5000',
     title: '5,000 DSA Question Bank',
     category: 'All 4 Tiers · Answer & Discuss',
-    summary: '5,000 DSA questions across Easy (1,300), Medium (1,700), Hard (1,200) & Advanced (800) with Java/C++/Python/JS answers & solution discussions.',
-    badge: '5,000 Qs',
-    accent: 'text-cyan-600 dark:text-cyan-400 border-cyan-500/25 hover:border-cyan-500/55',
+    summary: '5,000 DSA questions across Easy (1,300), Medium (1,700), Hard (1,200) & Advanced (800) with Java, C++, Python & JS answers and discussions.',
+    countLabel: '5,000 Qs',
+    iconBg: 'bg-blue-50 text-[#2563EB] dark:bg-cyan-500/15 dark:text-cyan-300',
     icon: Flame,
+  },
+  {
+    id: 'streak',
+    title: 'Study Streak & Heatmap',
+    category: 'Consistency & Reminders',
+    summary: 'GitHub-style 52-week activity heatmap, daily solving goal tracker, and spaced-repetition revision reminders synced with your progress.',
+    countLabel: '52 Weeks',
+    iconBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    icon: CalendarDays,
+  },
+  {
+    id: 'mock-interview',
+    title: 'Mock Interview & Contest',
+    category: 'Timed Simulation',
+    summary: '30, 45, or 60-minute countdown sessions with shuffled Easy/Medium/Hard sets, hints, scratchpad, and a detailed post-session score report.',
+    countLabel: '45–60 Min',
+    iconBg: 'bg-zinc-100 text-[#090909] dark:bg-indigo-500/15 dark:text-indigo-300',
+    icon: Timer,
+  },
+  {
+    id: 'system-design',
+    title: 'System Design & CS Notes',
+    category: 'OS, DBMS, CN & LLD/HLD',
+    summary: 'Complete 40-chapter syllabus: OS (10), DBMS & SQL (10), Computer Networks (10), and LLD/HLD System Design (10) with diagrams, formulas & Q&As.',
+    countLabel: '40 Chapters',
+    iconBg: 'bg-blue-50 text-[#2563EB] dark:bg-cyan-500/15 dark:text-cyan-300',
+    icon: Server,
+  },
+  {
+    id: 'revision-queue',
+    title: 'Revision & Company Sheets',
+    category: 'Spaced Repetition · Bookmarks',
+    summary: 'Quick-revision queue for weak topics, unified bookmarks across all modules, plus TCS, Infosys, Amazon, Google & Microsoft sheets.',
+    countLabel: 'Queue + Sheets',
+    iconBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    icon: BookmarkCheck,
   },
   {
     id: 'java-course',
     title: 'Java Full Course',
     category: 'Beginner to Advanced',
-    summary: '25 Java modules, 23-chapter DSA guide, live Java sandbox, 150 problems, 375 MCQs, 140 OOPs Q&As & 314 Java interview Q&As.',
-    badge: '25 + 454 Q&As',
-    accent: 'text-blue-600 dark:text-blue-400 border-blue-500/25 hover:border-blue-500/55',
+    summary: '25 Java modules, 23-chapter DSA guide, live Java sandbox, 150 problems, 375 MCQs, 140 OOPs Q&As & 314 interview Q&As.',
+    countLabel: '25 Modules',
+    iconBg: 'bg-slate-100 text-[#18181B] dark:bg-blue-500/15 dark:text-blue-300',
     icon: GraduationCap,
   },
   {
     id: 'python-course',
     title: 'Python Full Course',
     category: 'Beginner to Advanced',
-    summary: '30 Python modules, 18-chapter Complete Python Guide, live Python 3 sandbox, practice problems, MCQs, 15 projects & AI tutor.',
-    badge: '30 + 18 Guide',
-    accent: 'text-teal-600 dark:text-teal-400 border-teal-500/25 hover:border-teal-500/55',
+    summary: '30 Python modules, 18-chapter Complete Python Guide, live Python 3 sandbox, practice problems, MCQs, and 15 real projects.',
+    countLabel: '30 Modules',
+    iconBg: 'bg-sky-50 text-sky-700 dark:bg-teal-500/15 dark:text-teal-300',
     icon: TerminalSquare,
   },
   {
     id: 'spring-boot-course',
     title: 'Spring Boot Full Course',
     category: 'Boot 4.2 & Java 25',
-    summary: '20 chapters from HTTP/IoC/MVC & Data JPA to Product CRUD blueprint, Security JWT/OAuth2, Resilience & Virtual Threads.',
-    badge: '20 Chapters',
-    accent: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:border-emerald-500/55',
+    summary: '20 chapters from HTTP, IoC, MVC & Data JPA to Product CRUD blueprint, Security JWT/OAuth2, Resilience & Virtual Threads.',
+    countLabel: '20 Chapters',
+    iconBg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
     icon: Layers,
   },
   {
     id: 'javascript-course',
     title: 'JavaScript Full Course',
     category: 'Basic to Advanced',
-    summary: '18 structured chapters (all 8 PDF modules + Scope, this, Prototypes, Classes, Event Loop, Fetch, DOM & Patterns) + live JS sandbox.',
-    badge: '18 Chapters',
-    accent: 'text-amber-600 dark:text-amber-400 border-amber-500/25 hover:border-amber-500/55',
+    summary: '18 structured chapters covering Scope, this, Prototypes, Classes, Event Loop, Fetch, DOM & Patterns with live JS sandbox.',
+    countLabel: '18 Chapters',
+    iconBg: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
     icon: FileCode2,
   },
   {
     id: 'cpp-course',
     title: 'C++ Full Course',
     category: 'Basics, OOPs & DSA',
-    summary: '24 chapters covering C++17 foundations, deep OOPs (vtable, diamond, Rule of 5), STL, full PDF DSA (Skip List, AVL, B+ Tree, Graphs, 7 Sorts) & 70 Q&As.',
-    badge: '24 Chapters + 70 Q&As',
-    accent: 'text-indigo-600 dark:text-indigo-400 border-indigo-500/25 hover:border-indigo-500/55',
+    summary: '24 chapters covering C++17 foundations, deep OOPs (vtable, diamond, Rule of 5), STL, full DSA guide & 70 interview Q&As.',
+    countLabel: '24 Chapters',
+    iconBg: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
     icon: Cpu,
   },
   {
@@ -139,17 +185,17 @@ const WORKSPACE_MODULES: WorkspaceModuleCard[] = [
     title: 'Code Terminal',
     category: 'Multi-Language IDE',
     summary: 'Write, compile, and execute Java, C++ 17, Python 3, and JavaScript code with custom stdin and saved snippets.',
-    badge: '4 Languages',
-    accent: 'text-sky-600 dark:text-sky-400 border-sky-500/25 hover:border-sky-500/55',
+    countLabel: '4 Languages',
+    iconBg: 'bg-zinc-100 text-[#090909] dark:bg-sky-500/15 dark:text-sky-300',
     icon: SquareTerminal,
   },
   {
     id: 'chatbot',
     title: 'AI Chatbot',
     category: 'Coding & Study Mentor',
-    summary: 'Ask algorithm, debugging, Java, Python, or placement prep questions with multi-turn streaming responses.',
-    badge: 'AI Assistant',
-    accent: 'text-cyan-600 dark:text-cyan-400 border-cyan-500/25 hover:border-cyan-500/55',
+    summary: 'Ask algorithm, debugging, Java, Python, or placement prep questions with multi-turn streaming explanations.',
+    countLabel: 'AI Tutor',
+    iconBg: 'bg-blue-50 text-[#2563EB] dark:bg-cyan-500/15 dark:text-cyan-300',
     icon: Bot,
   },
 ];
@@ -189,170 +235,204 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     id: ModuleId;
     label: string;
     count: string;
-    accent: string;
   }> = [
-    { id: 'dsa-5000', label: '5,000 DSA Bank', count: '5,000 Qs', accent: 'text-cyan-600 dark:text-cyan-400' },
-    { id: 'cpp-course', label: 'C++ Full Course', count: '24 Ch', accent: 'text-indigo-600 dark:text-indigo-400' },
-    { id: 'java-course', label: 'Java Full Course', count: '25 Mod', accent: 'text-blue-600 dark:text-blue-400' },
-    { id: 'python-course', label: 'Python Course', count: '30 Mod', accent: 'text-teal-600 dark:text-teal-400' },
-    { id: 'javascript-course', label: 'JS Full Course', count: '18 Ch', accent: 'text-amber-600 dark:text-amber-400' },
-    { id: 'spring-boot-course', label: 'Spring Boot', count: '20 Ch', accent: 'text-emerald-600 dark:text-emerald-400' },
-    { id: 'problems', label: 'Coding Bank', count: '128 Qs', accent: 'text-orange-600 dark:text-orange-400' },
-    { id: 'logic-questions', label: 'Logic Builder', count: '280 Qs', accent: 'text-violet-600 dark:text-violet-400' },
+    { id: 'dsa-5000', label: '5,000 DSA Bank', count: '5,000' },
+    { id: 'system-design', label: 'System Design', count: '40 Ch' },
+    { id: 'revision-queue', label: 'Revision Queue', count: 'Sheets' },
+    { id: 'streak', label: 'Study Streak', count: 'Heatmap' },
+    { id: 'mock-interview', label: 'Mock Interview', count: 'Timed' },
+    { id: 'cpp-course', label: 'C++ Course', count: '24 Ch' },
+    { id: 'java-course', label: 'Java Course', count: '25 Mod' },
+    { id: 'python-course', label: 'Python Course', count: '30 Mod' },
   ];
 
   return (
-    <div className="h-full overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 lg:p-6 pb-20 sm:pb-6 space-y-5 sm:space-y-6">
-      {/* Hero Workspace Banner */}
-      <section className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-slate-50/90 to-cyan-50/40 dark:from-[#0a1026] dark:via-[#080d1f] dark:to-[#0d1736] p-4 sm:p-6 lg:p-8 overflow-hidden shadow-sm">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-20 w-80 h-80 rounded-full bg-cyan-500/12 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 left-1/4 w-72 h-72 rounded-full bg-indigo-500/12 blur-3xl"
-        />
-
-        <div className="relative grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-center">
-          {/* Left Focal Headline & Primary Actions */}
-          <div className="xl:col-span-7 space-y-4 min-w-0">
-            <p className="text-xs font-medium text-cyan-700 dark:text-cyan-400 tracking-wide">
-              Complete Coding &amp; Interview Workspace · Java, C++, Python, JS &amp; Spring Boot
+    <div className="h-full overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 lg:p-8 pb-24 sm:pb-10 space-y-6 sm:space-y-8">
+      {/* Editorial Studio Hero */}
+      <section className="anim-fade-up relative rounded-3xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-[#090f24] overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center px-5 py-7 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+          {/* Left Typography Column */}
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB] dark:text-cyan-400">
+              Coding &amp; Interview Workspace
             </p>
 
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-balance">
-              Master Data Structures, Algorithms &amp; Placement Prep
-            </h1>
+            <div className="space-y-1.5">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-medium text-[#090909] dark:text-white leading-[1.03] tracking-[-0.04em] text-balance">
+                Master algorithms,
+                <br />
+                systems &amp; logic.
+              </h1>
+              <p className="font-display text-xl sm:text-3xl lg:text-[2.15rem] font-medium tracking-[-0.03em] leading-[1.15] studio-accent-gradient">
+                Modern Interview Prep
+              </p>
+            </div>
 
-            <p className="max-w-2xl text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Study structured DSA notes, master 5 structured language courses, solve 280 logic
-              questions and 128 company-tagged problems, practice 1,600 MCQs, and execute code live
-              across Java, C++17, Python 3, and JavaScript.
+            <p className="max-w-xl text-sm sm:text-[15px] text-[#52525B] dark:text-slate-300 leading-relaxed">
+              Structured DSA notes, 5 complete language courses, 5,000 practice questions with
+              solutions, 1,600 placement MCQs, and a live compiler across Java, C++17, Python 3,
+              and JavaScript.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onSelectModule('notes')}
-                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-[0_8px_24px_rgba(6,182,212,0.28)] transition-colors whitespace-nowrap shrink-0"
+                className="interactive-lift w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 py-2.5 rounded-full text-sm font-medium bg-[#090909] hover:bg-[#18181B] text-white dark:bg-cyan-600 dark:hover:bg-cyan-500 whitespace-nowrap shrink-0"
               >
                 Start Learning Notes
-                <ArrowRight className="w-4 h-4" />
+                <ArrowUpRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() => onSelectModule('terminal')}
-                className="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 hover:border-cyan-500/50 transition-colors whitespace-nowrap shrink-0"
+                onClick={() => onSelectModule('dsa-5000')}
+                className="interactive-lift w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-900/70 text-[#18181B] dark:text-slate-100 hover:border-[#090909]/40 dark:hover:border-cyan-400/50 whitespace-nowrap shrink-0"
               >
-                <SquareTerminal className="w-4 h-4 text-sky-500" />
-                Code Terminal
+                Explore 5,000 Questions
               </button>
-              <button
-                type="button"
-                onClick={() => onSelectModule('placement')}
-                className="flex-1 sm:flex-none min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 hover:border-emerald-500/50 transition-colors whitespace-nowrap shrink-0"
-              >
-                <ClipboardCheck className="w-4 h-4 text-emerald-500" />
-                Placement MCQs
-              </button>
+            </div>
+
+            {/* Quiet 3-Item Capability Row (inspired by clean Studio hero strip) */}
+            <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 max-w-xl">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-cyan-500/15 flex items-center justify-center shrink-0">
+                  <Compass className="w-4 h-4 text-[#2563EB] dark:text-cyan-300" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#090909] dark:text-white leading-tight">
+                    Structured
+                  </p>
+                  <p className="text-[11px] text-[#71717A] dark:text-slate-400 truncate">
+                    Guided roadmaps
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/15 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-rose-600 dark:text-rose-300" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#090909] dark:text-white leading-tight">
+                    Placement Ready
+                  </p>
+                  <p className="text-[11px] text-[#71717A] dark:text-slate-400 truncate">
+                    Company patterns
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
+                  <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-300" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#090909] dark:text-white leading-tight">
+                    Live Execution
+                  </p>
+                  <p className="text-[11px] text-[#71717A] dark:text-slate-400 truncate">
+                    4 compilers built in
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right Quick-Launch Dock (Cleanly Wrapped 2-Column Grid — Zero Horizontal Overflow) */}
-          <div className="xl:col-span-5 min-w-0">
-            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/75 dark:bg-slate-950/55 p-3.5 sm:p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-semibold text-slate-700 dark:text-slate-200">
-                  Quick Launch · Courses &amp; Practice
-                </span>
-                <span className="tabular-nums">8 tracks</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {quickLaunchItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onSelectModule(item.id)}
-                    className="group text-left min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-slate-900/75 hover:border-cyan-500/50 dark:hover:border-cyan-400/45 px-2.5 sm:px-3 py-2.5 transition-colors flex items-center justify-between gap-1.5 sm:gap-2 min-w-0"
-                  >
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
-                      {item.label}
-                    </span>
-                    <span className={`text-[11px] font-mono font-semibold tabular-nums shrink-0 ${item.accent}`}>
-                      {item.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
+          {/* Right DSA & Algorithm Visual (Theme-Aware: Light White / Dark Matte Black) */}
+          <div className="lg:col-span-5 flex items-center justify-center min-w-0">
+            <div className="relative w-full max-w-[480px] lg:max-w-none aspect-[4/3] rounded-2xl overflow-hidden bg-white dark:bg-[#0f0f12] border border-[#E5E7EB]/80 dark:border-zinc-800/90">
+              <img
+                src={dsaLightImg}
+                alt="Data structures and algorithms illustration showing a binary search tree, linked list, sorting array bars, and shortest-path graph"
+                referrerPolicy="no-referrer"
+                className="block dark:hidden w-full h-full object-contain p-2 transition-transform duration-500 hover:scale-[1.02]"
+              />
+              <img
+                src={dsaDarkImg}
+                alt="Data structures and algorithms illustration showing a binary search tree, linked list, sorting array bars, and shortest-path graph"
+                referrerPolicy="no-referrer"
+                className="hidden dark:block w-full h-full object-contain p-1 transition-transform duration-500 hover:scale-[1.02]"
+              />
             </div>
           </div>
         </div>
 
-        {/* 4-Column Progress Metric Strip */}
-        <div className="relative mt-6 pt-5 border-t border-slate-200/90 dark:border-slate-800/90 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* Hairline Metric Strip (Intellify-style bold black numbers + calm grey labels) */}
+        <div className="border-t border-[#E5E7EB] dark:border-slate-800/90 px-5 py-5 sm:px-8 lg:px-12 bg-[#FAFAFC]/70 dark:bg-slate-950/30 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Learning Notes</span>
-              <span className="tabular-nums">{notesPct}%</span>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[#090909] dark:text-white">
+                {notesCompleted}/{NOTE_TOPICS.length}
+              </span>
+              <span className="text-xs font-mono tabular-nums text-[#71717A] dark:text-slate-400">
+                {notesPct}%
+              </span>
             </div>
-            <div className="text-lg sm:text-xl font-display font-bold tabular-nums text-slate-900 dark:text-white">
-              {notesCompleted} / {NOTE_TOPICS.length}
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <p className="text-xs text-[#52525B] dark:text-slate-400">Learning notes completed</p>
+            <div className="h-1 w-full rounded-full bg-[#E5E7EB] dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-purple-500 transition-all"
+                className="h-full rounded-full bg-[#090909] dark:bg-purple-400 transition-all duration-300"
                 style={{ width: `${notesPct}%` }}
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Coding Problems</span>
-              <span className="tabular-nums">{problemsPct}%</span>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[#090909] dark:text-white">
+                {problemsSolved}/128
+              </span>
+              <span className="text-xs font-mono tabular-nums text-[#2563EB] dark:text-cyan-400">
+                {problemsPct}%
+              </span>
             </div>
-            <div className="text-lg sm:text-xl font-display font-bold tabular-nums text-cyan-600 dark:text-cyan-400">
-              {problemsSolved} / 128
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <p className="text-xs text-[#52525B] dark:text-slate-400">Coding problems solved</p>
+            <div className="h-1 w-full rounded-full bg-[#E5E7EB] dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-cyan-500 transition-all"
+                className="h-full rounded-full bg-[#2563EB] dark:bg-cyan-400 transition-all duration-300"
                 style={{ width: `${problemsPct}%` }}
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>5,000 DSA Bank</span>
-              <span className="tabular-nums">{dsa5000Solved > 0 ? `${dsa5kPct}%` : `${logicPct}% logic`}</span>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[#090909] dark:text-white">
+                {dsa5000Solved > 0 ? `${dsa5000Solved}` : `${logicSolved}`}
+                <span className="text-base font-medium text-[#A1A1AA] dark:text-slate-500">
+                  {dsa5000Solved > 0 ? '/5,000' : '/280'}
+                </span>
+              </span>
+              <span className="text-xs font-mono tabular-nums text-[#71717A] dark:text-slate-400">
+                {dsa5000Solved > 0 ? `${dsa5kPct}%` : `${logicPct}%`}
+              </span>
             </div>
-            <div className="text-lg sm:text-xl font-display font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
-              {dsa5000Solved > 0 ? `${dsa5000Solved} / 5,000` : `${logicSolved} / 280`}
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <p className="text-xs text-[#52525B] dark:text-slate-400">
+              {dsa5000Solved > 0 ? '5,000 DSA bank solved' : 'Logic questions solved'}
+            </p>
+            <div className="h-1 w-full rounded-full bg-[#E5E7EB] dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-indigo-500 transition-all"
+                className="h-full rounded-full bg-[#2563EB] dark:bg-indigo-400 transition-all duration-300"
                 style={{ width: `${dsa5000Solved > 0 ? dsa5kPct : logicPct}%` }}
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Courses &amp; Quizzes</span>
-              <span className="tabular-nums">
-                {stats.quizzesAnswered > 0 ? `${quizAccuracy}% quiz` : `${coursesPct}%`}
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[#090909] dark:text-white">
+                {totalCourseChaptersDone}/117
+              </span>
+              <span className="text-xs font-mono tabular-nums text-[#71717A] dark:text-slate-400">
+                {stats.quizzesAnswered > 0 ? `${quizAccuracy}%` : `${coursesPct}%`}
               </span>
             </div>
-            <div className="text-lg sm:text-xl font-display font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-              {totalCourseChaptersDone} / 117
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <p className="text-xs text-[#52525B] dark:text-slate-400">
+              {stats.quizzesAnswered > 0 ? 'Course chapters · quiz accuracy' : 'Course chapters completed'}
+            </p>
+            <div className="h-1 w-full rounded-full bg-[#E5E7EB] dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
+                className="h-full rounded-full bg-[#18181B] dark:bg-emerald-400 transition-all duration-300"
                 style={{ width: `${coursesPct}%` }}
               />
             </div>
@@ -360,54 +440,86 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
+      {/* Clean Quick-Launch Track Strip */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="font-display text-sm sm:text-base font-semibold tracking-[-0.02em] text-[#090909] dark:text-white">
+            Quick Launch
+          </h2>
+          <span className="text-xs text-[#71717A] dark:text-slate-400">
+            Jump directly into any track
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
+          {quickLaunchItems.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              style={{ '--stagger': idx } as React.CSSProperties}
+              onClick={() => onSelectModule(item.id)}
+              className="anim-stagger interactive-lift group text-left min-h-[48px] rounded-xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-[#090f24] hover:border-[#090909]/40 dark:hover:border-cyan-400/50 px-3.5 py-2.5 flex flex-col justify-between gap-0.5 min-w-0"
+            >
+              <span className="text-xs font-semibold text-[#090909] dark:text-slate-100 truncate">
+                {item.label}
+              </span>
+              <span className="text-[11px] font-mono tabular-nums text-[#71717A] group-hover:text-[#2563EB] dark:text-slate-400 dark:group-hover:text-cyan-300 transition-colors">
+                {item.count}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Workspace Modules Grid */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-          <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[#090909] dark:text-white">
             Learning Workspace Modules
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Jump directly into any study track, compiler, or practice bank
+          <span className="text-xs text-[#71717A] dark:text-slate-400">
+            16 integrated tracks · synced with your progress
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {WORKSPACE_MODULES.map((mod) => {
+          {WORKSPACE_MODULES.map((mod, idx) => {
             const Icon = mod.icon;
             return (
               <button
                 key={mod.id}
                 type="button"
+                style={{ '--stagger': idx } as React.CSSProperties}
                 onClick={() => onSelectModule(mod.id)}
-                className={`group text-left rounded-2xl border bg-white dark:bg-[#090f24]/95 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between gap-4 ${mod.accent}`}
+                className="anim-stagger interactive-lift group text-left rounded-2xl border border-[#E5E7EB] dark:border-slate-800/90 bg-white dark:bg-[#090f24]/95 hover:border-[#090909]/35 dark:hover:border-cyan-500/45 p-5 sm:p-6 flex flex-col justify-between gap-5"
               >
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${mod.iconBg}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-                      {mod.badge}
+                    <span className="text-xs font-mono font-medium text-[#71717A] dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      {mod.countLabel}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-[#71717A] dark:text-slate-400">
                       {mod.category}
                     </p>
-                    <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-[#090909] dark:text-white">
                       {mod.title}
                     </h3>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#52525B] dark:text-slate-300 leading-relaxed">
                     {mod.summary}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold">
+                <div className="flex items-center justify-between pt-3.5 border-t border-[#E5E7EB] dark:border-slate-800/80 text-xs font-semibold text-[#18181B] dark:text-slate-200 group-hover:text-[#2563EB] dark:group-hover:text-cyan-300 transition-colors">
                   <span>Open workspace</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </div>
               </button>
             );
@@ -419,8 +531,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       <ContactSection />
 
-      <footer className="pt-2 pb-4 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
-        made by <span className="text-cyan-600 dark:text-cyan-400">@vishal</span>😁
+      <footer className="pt-2 pb-4 text-center text-xs font-medium text-[#71717A] dark:text-slate-400">
+        made by <span className="text-[#090909] dark:text-cyan-400 font-semibold">@vishal</span>
       </footer>
     </div>
   );

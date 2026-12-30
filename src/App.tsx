@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AppSettings,
+  AppTheme,
   LearningStats,
   ModuleId,
   SearchableEntry,
 } from './types/dsa';
+import { getNextTheme, isAppTheme, THEME_STORAGE_KEY } from './lib/theme';
 import type { NotesProgress } from './types/notes';
 import type { McqUserProgress } from './types/mcq';
 import type { CodingProblemsProgress } from './types/problems';
@@ -15,6 +17,14 @@ import type { SpringBootCourseProgress } from './types/springBoot';
 import type { JsCourseProgress } from './types/javascript';
 import type { CppCourseProgress } from './types/cpp';
 import type { Dsa5000Progress } from './types/dsa5000';
+import type { MockInterviewResult, StudyStreakState } from './types/studyTools';
+import {
+  appendActivityToState,
+  loadMockHistory,
+  loadStreakState,
+  saveMockHistory,
+  saveStreakState,
+} from './lib/studyStorage';
 import { loadMcqProgress, saveMcqProgress } from './data/mcq/loader';
 import { loadProblemsProgress, saveProblemsProgress } from './data/problems';
 import { loadLogicQuestionsProgress, saveLogicQuestionsProgress } from './data/logicQuestions';
@@ -50,6 +60,15 @@ import { PlacementPrepView } from './components/mcq/PlacementPrepView';
 import { CodingProblemsView } from './components/problems/CodingProblemsView';
 import { LogicQuestionsView } from './components/logicQuestions/LogicQuestionsView';
 import { Dsa5000View } from './components/dsa5000/Dsa5000View';
+import { StreakCalendarView } from './components/streak/StreakCalendarView';
+import { MockInterviewView } from './components/mock/MockInterviewView';
+import { SystemDesignView } from './components/systemDesign/SystemDesignView';
+import { RevisionQueueView } from './components/revision/RevisionQueueView';
+import {
+  loadSystemDesignProgress,
+  saveSystemDesignProgress,
+  type SystemDesignProgress,
+} from './data/systemDesign';
 import { JavaCourseView } from './components/java/JavaCourseView';
 import { PythonCourseView } from './components/python/PythonCourseView';
 import { SpringBootCourseView } from './components/springBoot/SpringBootCourseView';
@@ -69,6 +88,10 @@ const VALID_MODULES: ModuleId[] = [
   'problems',
   'logic-questions',
   'dsa-5000',
+  'streak',
+  'mock-interview',
+  'system-design',
+  'revision-queue',
   'java-course',
   'python-course',
   'spring-boot-course',
@@ -142,51 +165,74 @@ function loadStored<T extends object>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  const [theme, setTheme] = useState<AppTheme>(() => {
     try {
-      const saved = localStorage.getItem('dsa_theme');
-      return saved ? saved === 'dark' : true;
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (isAppTheme(saved)) return saved;
+      return 'light';
     } catch {
-      return true;
+      return 'light';
     }
   });
   const { user, authReady } = useAuth();
 
-  // Sync theme class on <html>
+  // Sync theme classes on <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) root.classList.add('dark');
-    else root.classList.remove('dark');
+    if (theme === 'aurora') {
+      root.classList.add('dark', 'aurora');
+    } else if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('aurora');
+    } else {
+      root.classList.remove('dark', 'aurora');
+    }
     try {
-      localStorage.setItem('dsa_theme', isDark ? 'dark' : 'light');
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore storage errors
     }
-  }, [isDark]);
+  }, [theme]);
+
+  const handleSelectTheme = useCallback((nextTheme: AppTheme) => {
+    setTheme(nextTheme);
+  }, []);
 
   const handleToggleTheme = useCallback(() => {
-    setIsDark((d) => !d);
+    setTheme((prev) => getNextTheme(prev));
   }, []);
 
   if (!authReady || !user) {
-    return <LoginGate isDark={isDark} onToggleTheme={handleToggleTheme} />;
+    return (
+      <LoginGate
+        theme={theme}
+        onSelectTheme={handleSelectTheme}
+        onToggleTheme={handleToggleTheme}
+      />
+    );
   }
 
   return (
     <AuthenticatedWorkspace
       key={user.uid}
-      isDark={isDark}
+      theme={theme}
+      onSelectTheme={handleSelectTheme}
       onToggleTheme={handleToggleTheme}
     />
   );
 }
 
 interface AuthenticatedWorkspaceProps {
-  isDark: boolean;
+  theme: AppTheme;
+  onSelectTheme: (theme: AppTheme) => void;
   onToggleTheme: () => void;
 }
 
-function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspaceProps) {
+function AuthenticatedWorkspace({
+  theme,
+  onSelectTheme,
+  onToggleTheme,
+}: AuthenticatedWorkspaceProps) {
   const { user, authReady, loginNotice, dismissLoginNotice } = useAuth();
   const [settings, setSettings] = useState<AppSettings>(() =>
     loadStored('dsa_visualizer_settings', DEFAULT_SETTINGS),
@@ -206,6 +252,15 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
   );
   const [dsa5000Progress, setDsa5000Progress] = useState<Dsa5000Progress>(() =>
     loadDsa5000Progress(user?.uid),
+  );
+  const [streakState, setStreakState] = useState<StudyStreakState>(() =>
+    loadStreakState(user?.uid),
+  );
+  const [mockHistory, setMockHistory] = useState<MockInterviewResult[]>(() =>
+    loadMockHistory(user?.uid),
+  );
+  const [systemDesignProgress, setSystemDesignProgress] = useState<SystemDesignProgress>(() =>
+    loadSystemDesignProgress(user?.uid),
   );
   const [javaProgress, setJavaProgress] = useState<JavaCourseProgress>(() =>
     loadLocalJavaProgress(),
@@ -253,6 +308,73 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
   const activeModuleRef = useRef(activeModule);
   activeModuleRef.current = activeModule;
   const lastLoggedModuleRef = useRef<ModuleId | null>(null);
+
+  // Persist streak & mock interview history scoped per user
+  useEffect(() => {
+    saveStreakState(streakState, user?.uid);
+  }, [streakState, user?.uid]);
+
+  useEffect(() => {
+    saveMockHistory(mockHistory, user?.uid);
+  }, [mockHistory, user?.uid]);
+
+  useEffect(() => {
+    saveSystemDesignProgress(systemDesignProgress, user?.uid);
+  }, [systemDesignProgress, user?.uid]);
+
+  // Track newly solved counts to auto-log daily heatmap activity
+  const prevCountsRef = useRef({
+    notes: notesProgress.completedIds.length,
+    problems: problemsProgress.solvedProblemIds.length,
+    dsa5000: dsa5000Progress.solvedIds.length,
+    logic: logicProgress.solvedIds.length,
+    systemDesign: systemDesignProgress.completedIds.length,
+  });
+
+  useEffect(() => {
+    const next = notesProgress.completedIds.length;
+    const diff = next - prevCountsRef.current.notes;
+    prevCountsRef.current.notes = next;
+    if (diff > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'notes', diff));
+    }
+  }, [notesProgress.completedIds.length]);
+
+  useEffect(() => {
+    const next = problemsProgress.solvedProblemIds.length;
+    const diff = next - prevCountsRef.current.problems;
+    prevCountsRef.current.problems = next;
+    if (diff > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'problems', diff));
+    }
+  }, [problemsProgress.solvedProblemIds.length]);
+
+  useEffect(() => {
+    const next = dsa5000Progress.solvedIds.length;
+    const diff = next - prevCountsRef.current.dsa5000;
+    prevCountsRef.current.dsa5000 = next;
+    if (diff > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'dsa5000', diff));
+    }
+  }, [dsa5000Progress.solvedIds.length]);
+
+  useEffect(() => {
+    const next = logicProgress.solvedIds.length;
+    const diff = next - prevCountsRef.current.logic;
+    prevCountsRef.current.logic = next;
+    if (diff > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'logic', diff));
+    }
+  }, [logicProgress.solvedIds.length]);
+
+  useEffect(() => {
+    const next = systemDesignProgress.completedIds.length;
+    const diff = next - prevCountsRef.current.systemDesign;
+    prevCountsRef.current.systemDesign = next;
+    if (diff > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'notes', diff));
+    }
+  }, [systemDesignProgress.completedIds.length]);
   const prevSolvedProblemsRef = useRef<Set<string>>(new Set(problemsProgress.solvedProblemIds));
   const prevJavaSnapshotRef = useRef({
     completedModules: new Set(javaProgress.completedModuleIds),
@@ -717,6 +839,16 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
       quizzesAnswered: prev.quizzesAnswered + totalAnswered,
       quizzesCorrect: prev.quizzesCorrect + totalCorrect,
     }));
+    if (totalAnswered > 0) {
+      setStreakState((prev) => appendActivityToState(prev, 'mcq', Math.min(totalAnswered, 5)));
+    }
+  }, []);
+
+  const handleCompleteMockInterview = useCallback((result: MockInterviewResult) => {
+    setMockHistory((prev) => [result, ...prev].slice(0, 30));
+    setStreakState((prev) =>
+      appendActivityToState(prev, 'mock', Math.max(1, result.totalSolved)),
+    );
   }, []);
 
   const handleOpenAiTutor = useCallback(() => {
@@ -757,12 +889,73 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
     [handleSelectModule],
   );
 
+  const handleToggleDsa5000Solved = useCallback((id: string) => {
+    setDsa5000Progress((prev) => {
+      const exists = prev.solvedIds.includes(id);
+      return {
+        ...prev,
+        solvedIds: exists
+          ? prev.solvedIds.filter((item) => item !== id)
+          : [...prev.solvedIds, id],
+      };
+    });
+  }, []);
+
+  const handleToggleDsa5000Bookmark = useCallback((id: string) => {
+    setDsa5000Progress((prev) => {
+      const exists = prev.bookmarkedIds.includes(id);
+      return {
+        ...prev,
+        bookmarkedIds: exists
+          ? prev.bookmarkedIds.filter((item) => item !== id)
+          : [...prev.bookmarkedIds, id],
+      };
+    });
+  }, []);
+
+  const handleToggleProblemSolved = useCallback((id: string) => {
+    setProblemsProgress((prev) => {
+      const exists = prev.solvedProblemIds.includes(id);
+      return {
+        ...prev,
+        solvedProblemIds: exists
+          ? prev.solvedProblemIds.filter((item) => item !== id)
+          : [...prev.solvedProblemIds, id],
+      };
+    });
+  }, []);
+
+  const handleToggleProblemBookmark = useCallback((id: string) => {
+    setProblemsProgress((prev) => {
+      const exists = prev.bookmarkedProblemIds.includes(id);
+      return {
+        ...prev,
+        bookmarkedProblemIds: exists
+          ? prev.bookmarkedProblemIds.filter((item) => item !== id)
+          : [...prev.bookmarkedProblemIds, id],
+      };
+    });
+  }, []);
+
+  const handleToggleSystemDesignBookmark = useCallback((id: string) => {
+    setSystemDesignProgress((prev) => {
+      const exists = prev.bookmarkedIds.includes(id);
+      return {
+        ...prev,
+        bookmarkedIds: exists
+          ? prev.bookmarkedIds.filter((item) => item !== id)
+          : [...prev.bookmarkedIds, id],
+      };
+    });
+  }, []);
+
   return (
-    <div className="h-dvh w-full max-w-[100vw] flex flex-col overflow-hidden bg-slate-50 dark:bg-[#050816] text-slate-900 dark:text-slate-100">
+    <div className="h-dvh w-full max-w-[100vw] flex flex-col overflow-hidden bg-[#F7F8FA] dark:bg-[#050816] text-[#090909] dark:text-slate-100">
       <AuthSuccessToast notice={loginNotice} onDismiss={dismissLoginNotice} />
 
       <TopNav
-        isDark={isDark}
+        theme={theme}
+        onSelectTheme={onSelectTheme}
         onToggleTheme={onToggleTheme}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
         onSelectSearchResult={handleSearchResult}
@@ -785,135 +978,189 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
 
         {/* Main Workspace */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          {activeModule === 'dashboard' && (
-            <DashboardView
-              onSelectModule={(id) => handleSelectModule(id)}
-              stats={stats}
-              notesCompleted={notesProgress.completedIds.length}
-              problemsSolved={problemsProgress.solvedProblemIds.length}
-              logicSolved={logicProgress.solvedIds.length}
-              dsa5000Solved={dsa5000Progress.solvedIds.length}
-              javaModulesDone={javaProgress.completedModuleIds.length}
-              pythonModulesDone={pythonProgress.completedModuleIds.length}
-              springBootChaptersDone={springBootProgress.completedChapterIds.length}
-              jsChaptersDone={jsCourseProgress.completedChapterIds.length}
-              cppChaptersDone={cppCourseProgress.completedChapterIds.length}
-            />
-          )}
+          <div key={activeModule} className="h-full min-h-0 flex flex-col anim-page-enter">
+            {activeModule === 'dashboard' && (
+              <DashboardView
+                onSelectModule={(id) => handleSelectModule(id)}
+                stats={stats}
+                notesCompleted={notesProgress.completedIds.length}
+                problemsSolved={problemsProgress.solvedProblemIds.length}
+                logicSolved={logicProgress.solvedIds.length}
+                dsa5000Solved={dsa5000Progress.solvedIds.length}
+                javaModulesDone={javaProgress.completedModuleIds.length}
+                pythonModulesDone={pythonProgress.completedModuleIds.length}
+                springBootChaptersDone={springBootProgress.completedChapterIds.length}
+                jsChaptersDone={jsCourseProgress.completedChapterIds.length}
+                cppChaptersDone={cppCourseProgress.completedChapterIds.length}
+              />
+            )}
 
-          {activeModule === 'settings' && (
-            <SettingsView
-              isDark={isDark}
-              onToggleTheme={onToggleTheme}
-              settings={settings}
-              onUpdateSettings={handleUpdateSettings}
-              stats={stats}
-              notesCompleted={notesProgress.completedIds.length}
-              problemsSolved={problemsProgress.solvedProblemIds.length}
-              onResetStats={() => setStats(DEFAULT_STATS)}
-              cloudSyncing={cloudSyncing}
-            />
-          )}
+            {activeModule === 'settings' && (
+              <SettingsView
+                theme={theme}
+                onSelectTheme={onSelectTheme}
+                onToggleTheme={onToggleTheme}
+                settings={settings}
+                onUpdateSettings={handleUpdateSettings}
+                stats={stats}
+                notesCompleted={notesProgress.completedIds.length}
+                problemsSolved={problemsProgress.solvedProblemIds.length}
+                onResetStats={() => setStats(DEFAULT_STATS)}
+                cloudSyncing={cloudSyncing}
+              />
+            )}
 
-          {activeModule === 'notes' && (
-            <NotesView
-              initialTopicId={pendingSubOp}
-              progress={notesProgress}
-              onToggleCompleted={handleToggleNoteCompleted}
-              onToggleBookmark={handleToggleNoteBookmark}
-              onSelectTopic={handleSelectNoteTopic}
-              onSaveMcqScore={handleSaveNoteMcqScore}
-            />
-          )}
+            {activeModule === 'notes' && (
+              <NotesView
+                initialTopicId={pendingSubOp}
+                progress={notesProgress}
+                onToggleCompleted={handleToggleNoteCompleted}
+                onToggleBookmark={handleToggleNoteBookmark}
+                onSelectTopic={handleSelectNoteTopic}
+                onSaveMcqScore={handleSaveNoteMcqScore}
+              />
+            )}
 
-          {activeModule === 'placement' && (
-            <PlacementPrepView
-              progress={mcqProgress}
-              onUpdateProgress={setMcqProgress}
-              onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
-              onRecordPracticeAnswers={handleRecordMcqPractice}
-            />
-          )}
+            {activeModule === 'placement' && (
+              <PlacementPrepView
+                progress={mcqProgress}
+                onUpdateProgress={setMcqProgress}
+                onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
+                onRecordPracticeAnswers={handleRecordMcqPractice}
+              />
+            )}
 
-          {activeModule === 'problems' && (
-            <CodingProblemsView
-              progress={problemsProgress}
-              onUpdateProgress={setProblemsProgress}
-              onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
-            />
-          )}
+            {activeModule === 'problems' && (
+              <CodingProblemsView
+                progress={problemsProgress}
+                onUpdateProgress={setProblemsProgress}
+                onOpenNote={(noteId) => handleSelectModule('notes', noteId)}
+              />
+            )}
 
-          {activeModule === 'logic-questions' && (
-            <LogicQuestionsView
-              progress={logicProgress}
-              onUpdateProgress={setLogicProgress}
-              onSolveInTerminal={handleSolveLogicQuestionInTerminal}
-            />
-          )}
+            {activeModule === 'logic-questions' && (
+              <LogicQuestionsView
+                progress={logicProgress}
+                onUpdateProgress={setLogicProgress}
+                onSolveInTerminal={handleSolveLogicQuestionInTerminal}
+              />
+            )}
 
-          {activeModule === 'dsa-5000' && (
-            <Dsa5000View
-              progress={dsa5000Progress}
-              onUpdateProgress={setDsa5000Progress}
-              onOpenInTerminal={handleOpenDsa5000InTerminal}
-            />
-          )}
+            {activeModule === 'dsa-5000' && (
+              <Dsa5000View
+                progress={dsa5000Progress}
+                onUpdateProgress={setDsa5000Progress}
+                onOpenInTerminal={handleOpenDsa5000InTerminal}
+              />
+            )}
 
-          {activeModule === 'java-course' && (
-            <JavaCourseView
-              progress={javaProgress}
-              onUpdateProgress={setJavaProgress}
-              initialSubOp={pendingSubOp}
-            />
-          )}
+            {activeModule === 'streak' && (
+              <StreakCalendarView
+                streakState={streakState}
+                onUpdateStreakState={setStreakState}
+                onNavigateModule={(id) => handleSelectModule(id)}
+                totalNotesCompleted={notesProgress.completedIds.length}
+                totalProblemsSolved={problemsProgress.solvedProblemIds.length}
+                totalDsa5000Solved={dsa5000Progress.solvedIds.length}
+                totalLogicSolved={logicProgress.solvedIds.length}
+              />
+            )}
 
-          {activeModule === 'python-course' && (
-            <PythonCourseView
-              progress={pythonProgress}
-              onUpdateProgress={setPythonProgress}
-              initialSubOp={pendingSubOp}
-            />
-          )}
+            {activeModule === 'mock-interview' && (
+              <MockInterviewView
+                history={mockHistory}
+                onCompleteMock={handleCompleteMockInterview}
+                onOpenInTerminal={handleOpenDsa5000InTerminal}
+                onNavigateModule={(id) => handleSelectModule(id)}
+              />
+            )}
 
-          {activeModule === 'spring-boot-course' && (
-            <SpringBootCourseView
-              progress={springBootProgress}
-              onUpdateProgress={setSpringBootProgress}
-              initialChapterId={pendingSubOp}
-            />
-          )}
+            {activeModule === 'system-design' && (
+              <SystemDesignView
+                progress={systemDesignProgress}
+                onUpdateProgress={setSystemDesignProgress}
+                onNavigateModule={(id) => handleSelectModule(id)}
+                initialChapterId={pendingSubOp}
+              />
+            )}
 
-          {activeModule === 'javascript-course' && (
-            <JavaScriptCourseView
-              progress={jsCourseProgress}
-              onUpdateProgress={setJsCourseProgress}
-              initialChapterId={pendingSubOp}
-            />
-          )}
+            {activeModule === 'revision-queue' && (
+              <RevisionQueueView
+                notesProgress={notesProgress}
+                problemsProgress={problemsProgress}
+                dsa5000Progress={dsa5000Progress}
+                systemDesignProgress={systemDesignProgress}
+                streakState={streakState}
+                onUpdateStreakState={setStreakState}
+                onOpenNote={(topicId) => handleSelectModule('notes', topicId)}
+                onOpenSystemDesign={(chapterId) => handleSelectModule('system-design', chapterId)}
+                onOpenInTerminal={handleOpenDsa5000InTerminal}
+                onToggleDsa5000Solved={handleToggleDsa5000Solved}
+                onToggleDsa5000Bookmark={handleToggleDsa5000Bookmark}
+                onToggleProblemSolved={handleToggleProblemSolved}
+                onToggleProblemBookmark={handleToggleProblemBookmark}
+                onToggleNoteBookmark={handleToggleNoteBookmark}
+                onToggleSystemDesignBookmark={handleToggleSystemDesignBookmark}
+                onNavigateModule={(id) => handleSelectModule(id)}
+              />
+            )}
 
-          {activeModule === 'cpp-course' && (
-            <CppCourseView
-              progress={cppCourseProgress}
-              onUpdateProgress={setCppCourseProgress}
-              initialChapterId={pendingSubOp}
-            />
-          )}
+            {activeModule === 'java-course' && (
+              <JavaCourseView
+                progress={javaProgress}
+                onUpdateProgress={setJavaProgress}
+                initialSubOp={pendingSubOp}
+              />
+            )}
 
-          {activeModule === 'terminal' && <CodeTerminalView initialChallenge={terminalChallenge} />}
+            {activeModule === 'python-course' && (
+              <PythonCourseView
+                progress={pythonProgress}
+                onUpdateProgress={setPythonProgress}
+                initialSubOp={pendingSubOp}
+              />
+            )}
 
-          {activeModule === 'chatbot' && (
-            <ChatbotView
-              sessions={chatSessions}
-              activeSessionId={activeChatSessionId}
-              onSelectSession={setActiveChatSessionId}
-              onUpdateSessions={setChatSessions}
-              activeContextLabel="DSA Learning Hub"
-            />
-          )}
+            {activeModule === 'spring-boot-course' && (
+              <SpringBootCourseView
+                progress={springBootProgress}
+                onUpdateProgress={setSpringBootProgress}
+                initialChapterId={pendingSubOp}
+              />
+            )}
 
-          {activeModule === 'contact' && <ContactView />}
+            {activeModule === 'javascript-course' && (
+              <JavaScriptCourseView
+                progress={jsCourseProgress}
+                onUpdateProgress={setJsCourseProgress}
+                initialChapterId={pendingSubOp}
+              />
+            )}
 
-          {activeModule === 'admin' && <AdminView />}
+            {activeModule === 'cpp-course' && (
+              <CppCourseView
+                progress={cppCourseProgress}
+                onUpdateProgress={setCppCourseProgress}
+                initialChapterId={pendingSubOp}
+              />
+            )}
+
+            {activeModule === 'terminal' && <CodeTerminalView initialChallenge={terminalChallenge} />}
+
+            {activeModule === 'chatbot' && (
+              <ChatbotView
+                sessions={chatSessions}
+                activeSessionId={activeChatSessionId}
+                onSelectSession={setActiveChatSessionId}
+                onUpdateSessions={setChatSessions}
+                activeContextLabel="DSA Learning Hub"
+              />
+            )}
+
+            {activeModule === 'contact' && <ContactView />}
+
+            {activeModule === 'admin' && <AdminView />}
+          </div>
         </main>
       </div>
 
@@ -947,7 +1194,15 @@ function AuthenticatedWorkspace({ isDark, onToggleTheme }: AuthenticatedWorkspac
                           ? 'Logic Building Questions'
                           : activeModule === 'dsa-5000'
                             ? '5,000 DSA Question Bank'
-                            : 'DSA Learning Hub'
+                            : activeModule === 'streak'
+                              ? 'Daily Study Streak & Heatmap Calendar'
+                              : activeModule === 'mock-interview'
+                                ? 'Timed Mock Interview & Contest Mode'
+                                : activeModule === 'system-design'
+                                  ? 'System Design & CS Fundamentals Notes'
+                                  : activeModule === 'revision-queue'
+                                    ? 'Spaced-Repetition Revision Queue & Company Sheets'
+                                    : 'DSA Learning Hub'
           }
         />
       )}

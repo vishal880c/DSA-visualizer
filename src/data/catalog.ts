@@ -9,6 +9,7 @@ import { PYTHON_GUIDE_CHAPTERS, PYTHON_GUIDE_TRACK_LABEL_MAP } from './python/gu
 import { SPRING_BOOT_CHAPTERS, TRACK_LABEL_MAP } from './springBoot';
 import { JS_CHAPTERS, JS_TRACK_LABEL_MAP } from './javascript';
 import { CPP_CHAPTERS, CPP_TRACK_LABEL_MAP } from './cpp';
+import { CS_CHAPTERS, CS_TRACKS } from './systemDesign';
 
 const NOTE_SEARCH_ENTRIES: SearchableEntry[] = NOTE_TOPICS.map((t) => ({
   id: `note-${t.id}`,
@@ -491,6 +492,51 @@ export const SEARCHABLE_CATALOG: SearchableEntry[] = [
   ...SPRING_BOOT_SEARCH_ENTRIES,
   ...JS_SEARCH_ENTRIES,
   ...CPP_SEARCH_ENTRIES,
+  {
+    id: 's-study-streak',
+    moduleId: 'streak',
+    title: 'Study Streak & Heatmap Calendar',
+    subtitle: 'GitHub-style 52-week activity grid, daily target tracker & revision reminders',
+    keywords: ['streak', 'heatmap', 'calendar', 'daily goal', 'target', 'revision', 'reminder', 'consistency', 'activity'],
+  },
+  {
+    id: 's-mock-interview',
+    moduleId: 'mock-interview',
+    title: 'Timed Mock Interview & Contest Mode',
+    subtitle: '30/45/60 min countdown timer, Easy/Medium/Hard sets & detailed score report',
+    keywords: ['mock', 'interview', 'contest', 'timer', 'countdown', 'score report', 'assessment', 'practice test'],
+  },
+  {
+    id: 's-system-design',
+    moduleId: 'system-design',
+    title: 'System Design & CS Fundamentals · 40-Chapter Full Syllabus',
+    subtitle: 'Complete Operating Systems (10), DBMS & SQL (10), Computer Networks (10), LLD & HLD (10) notes',
+    keywords: ['system design', 'os', 'operating systems', 'dbms', 'sql', 'indexing', 'computer networks', 'lld', 'hld', 'solid', 'cap', 'subnetting', 'normalization', 'kafka', 'bankers'],
+  },
+  ...CS_CHAPTERS.map((ch) => {
+    const trackMeta = CS_TRACKS.find((t) => t.id === ch.track);
+    return {
+      id: `cs-ch-${ch.id}`,
+      moduleId: 'system-design' as ModuleId,
+      title: `CS Ch ${ch.number} · ${ch.title}`,
+      subtitle: `${trackMeta?.label ?? ch.track.toUpperCase()} · ${ch.readMin} min read`,
+      operation: ch.id,
+      keywords: [
+        'system design',
+        'cs fundamentals',
+        ch.track,
+        ch.title.toLowerCase(),
+        ...ch.keyPoints.slice(0, 2).map((p) => p.toLowerCase()),
+      ],
+    };
+  }),
+  {
+    id: 's-revision-queue',
+    moduleId: 'revision-queue',
+    title: 'Revision Queue, Bookmarks & Company Sheets',
+    subtitle: 'Spaced-repetition queue, unified bookmarks & TCS, Infosys, Amazon, Google prep sheets',
+    keywords: ['revision', 'spaced repetition', 'bookmarks', 'saved', 'weak', 'company sheet', 'tcs', 'infosys', 'amazon', 'google', 'microsoft'],
+  },
   {
     id: 's-code-terminal',
     moduleId: 'terminal',
