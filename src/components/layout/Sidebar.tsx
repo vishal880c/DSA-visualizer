@@ -1,135 +1,212 @@
 import React from 'react';
-import {
-  LayoutDashboard,
-  BookOpen,
-  ClipboardCheck,
-  Terminal,
-  GraduationCap,
-  Layers,
-  TerminalSquare,
-  SquareTerminal,
-  FileCode2,
-  Cpu,
-  Bot,
-  ShieldCheck,
-  Mail,
-  FolderOpen,
-  Flame,
-  CalendarDays,
-  Timer,
-  Server,
-  BookmarkCheck,
-  Settings,
-  X,
-} from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import type { ModuleId } from '../../types/dsa';
 import { useAuth } from '../../contexts/AuthContext';
+import { ICON_EFFECT_CLASS, NAV_GROUPS } from '../../lib/navigation';
 
 interface SidebarProps {
   activeModule: ModuleId;
   onSelectModule: (id: ModuleId) => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
 
-const NAV_ITEMS: Array<{ id: ModuleId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'notes', label: 'Learning Notes', icon: BookOpen },
-  { id: 'placement', label: 'Placement MCQs', icon: ClipboardCheck },
-  { id: 'problems', label: 'Coding Problems', icon: Terminal },
-  { id: 'logic-questions', label: 'Logic Questions', icon: FolderOpen },
-  { id: 'dsa-5000', label: '5,000 DSA Bank', icon: Flame },
-  { id: 'streak', label: 'Study Streak', icon: CalendarDays },
-  { id: 'mock-interview', label: 'Mock Interview', icon: Timer },
-  { id: 'system-design', label: 'System Design & CS', icon: Server },
-  { id: 'revision-queue', label: 'Revision & Bookmarks', icon: BookmarkCheck },
-  { id: 'java-course', label: 'Java Full Course', icon: GraduationCap },
-  { id: 'python-course', label: 'Python Full Course', icon: TerminalSquare },
-  { id: 'spring-boot-course', label: 'Spring Boot Full Course', icon: Layers },
-  { id: 'javascript-course', label: 'JS Full Course', icon: FileCode2 },
-  { id: 'cpp-course', label: 'C++ Full Course', icon: Cpu },
-  { id: 'terminal', label: 'Code Terminal', icon: SquareTerminal },
-  { id: 'chatbot', label: 'AI Chatbot', icon: Bot },
-  { id: 'contact', label: 'Contact Me', icon: Mail },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
+const BrandMark: React.FC = () => (
+  <svg
+    width="26"
+    height="26"
+    viewBox="0 0 28 28"
+    fill="none"
+    aria-hidden="true"
+    className="shrink-0 icon-brand-float"
+  >
+    <rect
+      x="2"
+      y="2"
+      width="24"
+      height="24"
+      rx="7"
+      className="fill-[#090909] dark:fill-cyan-500/15 dark:stroke-cyan-400"
+      strokeWidth="1.5"
+    />
+    <path
+      d="M14 7.5L19.5 10.75V17.25L14 20.5L8.5 17.25V10.75L14 7.5Z"
+      className="stroke-white dark:stroke-blue-400"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M14 14L19.5 10.75M14 14V20.5M14 14L8.5 10.75"
+      className="stroke-[#60A5FA] dark:stroke-cyan-300"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeModule,
   onSelectModule,
+  collapsed,
+  onToggleCollapse,
   mobileOpen,
   onCloseMobile,
 }) => {
   const { isAdmin } = useAuth();
-  const visibleNavItems = isAdmin
-    ? [
-        ...NAV_ITEMS.slice(0, -1),
-        { id: 'admin' as ModuleId, label: 'Admin Monitor', icon: ShieldCheck },
-        NAV_ITEMS[NAV_ITEMS.length - 1],
-      ]
-    : NAV_ITEMS;
 
-  const renderNavContent = () => (
-    <div className="flex flex-col h-full py-4 px-3 select-none">
-      <div className="px-3 pb-3 mb-2 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between lg:hidden">
-        <span className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100">
-          Navigation
-        </span>
+  const renderContent = (isCompact: boolean, isMobileDrawer: boolean) => (
+    <div className="flex flex-col h-full select-none">
+      {/* Brand header inside full-height sidebar */}
+      <div
+        className={`h-14 shrink-0 border-b border-[#E5E7EB] dark:border-slate-800/85 flex items-center ${
+          isCompact ? 'justify-center px-2' : 'justify-between px-3.5'
+        }`}
+      >
         <button
           type="button"
-          onClick={onCloseMobile}
-          aria-label="Close navigation menu"
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          onClick={() => {
+            onSelectModule('dashboard');
+            if (isMobileDrawer) onCloseMobile();
+          }}
+          title="DSA Learning Hub"
+          className="group flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 min-w-0"
         >
-          <X className="w-4 h-4" />
+          <BrandMark />
+          {!isCompact && (
+            <span className="font-display font-semibold text-[15px] tracking-[-0.025em] text-[#090909] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-cyan-300 transition-colors truncate">
+              DSA Learning Hub
+            </span>
+          )}
         </button>
+
+        {isMobileDrawer ? (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        ) : (
+          !isCompact && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+              className="group p-1.5 rounded-lg text-[#71717A] hover:text-[#090909] hover:bg-[#F2F4F7] dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors shrink-0"
+            >
+              <PanelLeftClose className="w-4 h-4 icon-fx group-hover:-translate-x-0.5" />
+            </button>
+          )
+        )}
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto" aria-label="DSA Modules">
-        {visibleNavItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeModule === item.id;
+      {/* Grouped navigation list */}
+      <nav
+        className={`flex-1 overflow-y-auto overflow-x-hidden py-3 ${
+          isCompact ? 'px-2 space-y-2' : 'px-2.5 space-y-4'
+        }`}
+        aria-label="Workspace modules"
+      >
+        {NAV_GROUPS.map((group, groupIdx) => {
+          const items = group.items.filter((item) => !item.adminOnly || isAdmin);
+          if (items.length === 0) return null;
+
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                onSelectModule(item.id);
-                onCloseMobile();
-              }}
-              className={`group interactive-press w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap ${
-                active
-                  ? 'bg-[#090909] text-white dark:bg-cyan-500/12 dark:text-cyan-300 dark:border dark:border-cyan-500/35 dark:shadow-[0_0_16px_rgba(6,182,212,0.12)]'
-                  : 'text-[#52525B] dark:text-slate-400 border border-transparent hover:bg-[#F2F4F7] dark:hover:bg-slate-800/60 hover:text-[#090909] dark:hover:text-slate-100'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105 ${
-                  active ? 'text-white dark:text-cyan-400' : 'text-[#71717A] dark:text-slate-500 group-hover:text-[#090909] dark:group-hover:text-slate-200'
-                }`}
-              />
-              <span className="truncate">{item.label}</span>
-            </button>
+            <div key={group.id} className="space-y-0.5">
+              {!isCompact ? (
+                <p className="px-2.5 pb-1 text-[11px] font-medium tracking-[0.02em] text-[#71717A] dark:text-slate-500">
+                  {group.label}
+                </p>
+              ) : (
+                groupIdx > 0 && (
+                  <div className="mx-2 my-1.5 border-t border-[#E5E7EB] dark:border-slate-800/80" />
+                )
+              )}
+
+              {items.map((item) => {
+                const Icon = item.icon;
+                const active = activeModule === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={isCompact ? item.label : undefined}
+                    aria-label={item.label}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      onSelectModule(item.id);
+                      if (isMobileDrawer) onCloseMobile();
+                    }}
+                    className={`group interactive-press w-full flex items-center rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${
+                      isCompact ? 'justify-center p-2.5' : 'gap-2.5 px-2.5 py-2 hover:translate-x-0.5'
+                    } ${
+                      active
+                        ? 'bg-[#090909] text-white dark:bg-cyan-500/15 dark:text-cyan-300 dark:border dark:border-cyan-500/30 shadow-sm'
+                        : 'text-[#52525B] dark:text-slate-400 border border-transparent hover:bg-[#F2F4F7] dark:hover:bg-slate-800/60 hover:text-[#090909] dark:hover:text-slate-100'
+                    }`}
+                  >
+                    <Icon
+                      key={active ? `${item.id}-active` : item.id}
+                      className={`w-4 h-4 shrink-0 icon-fx ${ICON_EFFECT_CLASS[item.iconEffect]} ${
+                        active
+                          ? 'text-white dark:text-cyan-400 icon-active-pop'
+                          : 'text-[#71717A] dark:text-slate-500 group-hover:text-[#090909] dark:group-hover:text-slate-200'
+                      }`}
+                    />
+                    {!isCompact && <span className="truncate">{item.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
           );
         })}
       </nav>
 
-      <div className="pt-3 mt-3 border-t border-[#E5E7EB] dark:border-slate-800/80 px-2 space-y-1.5">
-        <p className="text-[11px] text-[#71717A] dark:text-slate-400 leading-relaxed">
-          Notes · C++, Java, Python, JS &amp; Spring Boot · Compiler &amp; Prep
-        </p>
-        <p className="text-[11px] font-medium text-[#52525B] dark:text-slate-300">
-          made by <span className="text-[#090909] dark:text-cyan-400 font-semibold">@vishal</span>
-        </p>
+      {/* Bottom footer / expand control */}
+      <div
+        className={`shrink-0 border-t border-[#E5E7EB] dark:border-slate-800/85 ${
+          isCompact ? 'p-2 flex justify-center' : 'px-3.5 py-3'
+        }`}
+      >
+        {isCompact ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            className="group p-2 rounded-lg text-[#71717A] hover:text-[#090909] hover:bg-[#F2F4F7] dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors"
+          >
+            <PanelLeftOpen className="w-4 h-4 icon-fx icon-fx-nudge" />
+          </button>
+        ) : (
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#71717A] dark:text-slate-400">
+            <span className="truncate">
+              made by{' '}
+              <span className="text-[#090909] dark:text-cyan-400 font-semibold">@vishal</span>
+            </span>
+            <span className="font-mono text-[10px] text-[#A1A1AA] dark:text-slate-500">
+              19 tools
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop docked sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 border-r border-[#E5E7EB] dark:border-slate-800/90 bg-white dark:bg-[#070b1a]/90">
-        {renderNavContent()}
+      {/* Desktop full-height collapsible sidebar rail */}
+      <aside
+        className={`hidden lg:flex lg:flex-col shrink-0 border-r border-[#E5E7EB] dark:border-slate-800/90 bg-white dark:bg-[#070b1a]/95 transition-[width] duration-200 ${
+          collapsed ? 'w-[68px]' : 'w-60'
+        }`}
+      >
+        {renderContent(collapsed, false)}
       </aside>
 
       {/* Mobile / Tablet drawer */}
@@ -140,8 +217,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="anim-drawer-left relative z-10 w-64 max-w-[80vw] h-full bg-white dark:bg-[#070b1a] border-r border-[#E5E7EB] dark:border-slate-800 shadow-2xl">
-            {renderNavContent()}
+          <aside className="anim-drawer-left relative z-10 w-64 max-w-[82vw] h-full bg-white dark:bg-[#070b1a] border-r border-[#E5E7EB] dark:border-slate-800 shadow-2xl">
+            {renderContent(false, true)}
           </aside>
         </div>
       )}

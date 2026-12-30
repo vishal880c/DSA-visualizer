@@ -24,7 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { AdminSnakeGame } from './AdminSnakeGame';
+import { AdminArcade } from './AdminArcade';
 import {
   deleteActivityLogEntry,
   deleteUserByAdmin,
@@ -507,7 +507,7 @@ export const AdminView: React.FC = () => {
               { id: 'users', label: `Users & Progress (${users.length})`, icon: Users },
               { id: 'activity', label: `Activity & Login Audit (${activityLogs.length})`, icon: Activity },
               { id: 'feedback', label: `Feedback (${feedbackList.length})`, icon: MessageSquare },
-              { id: 'snake', label: 'Snake Game', icon: Gamepad2 },
+              { id: 'snake', label: 'Games Arcade (5)', icon: Gamepad2 },
               { id: 'rbac', label: `Admin Roles (${adminGrants.length + 1})`, icon: Shield },
             ] as const
           ).map((t) => {
@@ -1483,8 +1483,8 @@ export const AdminView: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: ADMIN SNAKE GAME */}
-      {activeTab === 'snake' && <AdminSnakeGame userId={user.uid} />}
+      {/* TAB 4: ADMIN GAMES ARCADE */}
+      {activeTab === 'snake' && <AdminArcade userId={user.uid} />}
 
       {/* TAB 5: ADMIN ROLE MANAGEMENT */}
       {activeTab === 'rbac' && (

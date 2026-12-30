@@ -70,9 +70,13 @@ export const ComplexityMatrix: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E7EB] dark:divide-slate-800/70">
-            {COMPLEXITY_TABLE.map((row) => (
-              <tr key={row.structure} className="hover:bg-[#F7F8FA] dark:hover:bg-slate-800/35 transition-colors">
-                <td className="py-3 px-5 font-medium text-[#090909] dark:text-slate-200">
+            {COMPLEXITY_TABLE.map((row, idx) => (
+              <tr
+                key={row.structure}
+                style={{ '--stagger': idx } as React.CSSProperties}
+                className="anim-row-enter hover:bg-[#F7F8FA] dark:hover:bg-slate-800/40 transition-colors"
+              >
+                <td className="py-3 px-5 font-medium text-[#090909] dark:text-slate-200 transition-transform duration-200 hover:translate-x-0.5">
                   {row.structure}
                 </td>
                 <td className="py-3 px-4 font-mono font-medium tabular-nums text-[#2563EB] dark:text-cyan-400">

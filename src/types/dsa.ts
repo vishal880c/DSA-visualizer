@@ -22,7 +22,19 @@ export type ModuleId =
 
 export type CodeLanguage = 'java' | 'python';
 
-export type AppTheme = 'aurora' | 'dark' | 'light';
+export type AppTheme =
+  | 'light'
+  | 'sand'
+  | 'arctic'
+  | 'aurora'
+  | 'dark'
+  | 'forest'
+  | 'sunset'
+  | 'rose'
+  | 'ocean'
+  | 'spider'
+  | 'iron'
+  | 'cyber';
 
 export interface SearchableEntry {
   id: string;

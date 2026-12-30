@@ -15,15 +15,18 @@ import {
   AlertTriangle,
   ShieldCheck,
   X,
+  ChevronRight,
 } from 'lucide-react';
 import { SEARCHABLE_CATALOG } from '../../data/catalog';
 import type { AppTheme, LearningStats, ModuleId, SearchableEntry } from '../../types/dsa';
-import { THEME_OPTIONS } from '../../lib/theme';
+import { getThemeOption, THEME_OPTIONS } from '../../lib/theme';
+import { getModuleMeta, ICON_EFFECT_CLASS } from '../../lib/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { GoogleSignInButton } from '../auth/GoogleSignInButton';
 import { NOTE_TOPICS } from '../../data/notes';
 
 interface TopNavProps {
+  activeModule: ModuleId;
   theme: AppTheme;
   onSelectTheme: (theme: AppTheme) => void;
   onToggleTheme: () => void;
@@ -39,6 +42,7 @@ interface TopNavProps {
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
+  activeModule,
   theme,
   onSelectTheme,
   onToggleTheme: _onToggleTheme,
@@ -125,65 +129,50 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   const firstName = user?.displayName?.split(' ')[0] ?? user?.email?.split('@')[0] ?? 'Learner';
 
+  const activeMeta = getModuleMeta(activeModule);
+  const ActiveIcon = activeMeta.icon;
+
   return (
-    <header className="shrink-0 border-b border-[#E5E7EB] dark:border-slate-800/90 bg-white dark:bg-[#070b1a]/95 z-30">
-      <div className="h-14 px-2.5 sm:px-4 lg:px-5 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Zone 1: Logo */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+    <header className="shrink-0 border-b border-[#E5E7EB] dark:border-slate-800/90 bg-white/95 dark:bg-[#070b1a]/95 backdrop-blur-sm z-30">
+      <div className="h-14 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Zone 1: Mobile Menu + Contextual Breadcrumb */}
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-[#18181B] dark:text-slate-300 hover:bg-[#F2F4F7] dark:hover:bg-slate-800"
+            className="group lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center p-2 rounded-lg text-[#18181B] dark:text-slate-300 hover:bg-[#F2F4F7] dark:hover:bg-slate-800"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-5 h-5 icon-fx icon-fx-wiggle" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigateModule('dashboard')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 group interactive-press"
-          >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 28 28"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0 sm:w-7 sm:h-7 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 min-w-0 text-sm">
+            <button
+              type="button"
+              onClick={() => onNavigateModule('dashboard')}
+              className="hidden sm:inline-flex items-center text-xs font-medium text-[#71717A] dark:text-slate-400 hover:text-[#090909] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <rect
-                x="2"
-                y="2"
-                width="24"
-                height="24"
-                rx="7"
-                className="fill-[#090909] dark:fill-cyan-500/15 dark:stroke-cyan-400"
-                strokeWidth="1.5"
+              {activeMeta.groupLabel}
+            </button>
+            <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-[#A1A1AA] dark:text-slate-600 shrink-0" />
+            <span className="group inline-flex items-center gap-2 font-display font-semibold text-sm sm:text-[15px] tracking-[-0.02em] text-[#090909] dark:text-white truncate">
+              <ActiveIcon
+                key={activeModule}
+                className={`w-4 h-4 text-[#2563EB] dark:text-cyan-400 shrink-0 hidden md:block icon-active-pop ${ICON_EFFECT_CLASS[activeMeta.iconEffect]}`}
               />
-              <path
-                d="M14 7.5L19.5 10.75V17.25L14 20.5L8.5 17.25V10.75L14 7.5Z"
-                className="stroke-white dark:stroke-blue-400"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M14 14L19.5 10.75M14 14V20.5M14 14L8.5 10.75"
-                className="stroke-[#60A5FA] dark:stroke-cyan-300"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="font-display font-semibold text-sm sm:text-base tracking-[-0.025em] text-[#090909] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-cyan-300 transition-colors">
-              DSA Learning Hub
+              <span className="truncate">{activeMeta.label}</span>
             </span>
-          </button>
+          </nav>
         </div>
 
         {/* Zone 2: Live Topic & Course Search (Desktop/Tablet) */}
         <div ref={searchBoxRef} className="hidden sm:block relative flex-1 max-w-md mx-auto">
           <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+            <Search
+              className={`w-4 h-4 absolute left-3 pointer-events-none icon-fx ${
+                searchFocused ? 'text-[#2563EB] dark:text-cyan-400 scale-110' : 'text-slate-400'
+              }`}
+            />
             <input
               ref={inputRef}
               type="text"
@@ -267,47 +256,53 @@ export const TopNav: React.FC<TopNavProps> = ({
             aria-label="Open Gemini AI Tutor"
             className="interactive-press group inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E5E7EB] bg-[#090909] text-white hover:bg-[#18181B] dark:border-purple-500/40 dark:bg-purple-500/10 dark:text-purple-300 dark:hover:bg-purple-500/20 text-xs font-medium whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
+            <Sparkles className="w-4 h-4 sm:w-3.5 sm:h-3.5 icon-fx icon-fx-twinkle" />
             <span className="hidden sm:inline">AI Tutor</span>
           </button>
 
           <div ref={themeRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setThemeOpen((v) => !v);
-                setProfileOpen(false);
-              }}
-              aria-label="Choose color theme"
-              aria-expanded={themeOpen}
-              aria-haspopup="menu"
-              title={`Theme: ${theme === 'aurora' ? 'Soft Aurora' : theme === 'dark' ? 'Pure Black' : 'Pure Studio'}`}
-              className={`interactive-press group min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border transition-colors ${
-                themeOpen
-                  ? 'border-[#2563EB]/50 bg-[#2563EB]/8 text-[#2563EB] dark:border-cyan-500/60 dark:bg-cyan-500/15 dark:text-cyan-200'
-                  : 'border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900/80 text-[#18181B] dark:text-slate-300 hover:border-[#090909]/35 hover:text-[#090909] dark:hover:border-cyan-500/50 dark:hover:text-cyan-300'
-              }`}
-            >
-              {theme === 'aurora' ? (
-                <Palette className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12" />
-              ) : theme === 'dark' ? (
-                <Moon className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" />
-              ) : (
-                <Sun className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
-              )}
-              <span className="hidden xl:inline text-xs font-medium whitespace-nowrap">
-                {theme === 'aurora' ? 'Aurora' : theme === 'dark' ? 'Black' : 'Studio'}
-              </span>
-            </button>
+            {(() => {
+              const currentMeta = getThemeOption(theme);
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setThemeOpen((v) => !v);
+                    setProfileOpen(false);
+                  }}
+                  aria-label="Choose color theme"
+                  aria-expanded={themeOpen}
+                  aria-haspopup="menu"
+                  title={`Theme: ${currentMeta.label}`}
+                  className={`interactive-press group min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border transition-colors ${
+                    themeOpen
+                      ? 'border-[#2563EB]/50 bg-[#2563EB]/8 text-[#2563EB] dark:border-cyan-500/60 dark:bg-cyan-500/15 dark:text-cyan-200'
+                      : 'border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900/80 text-[#18181B] dark:text-slate-300 hover:border-[#090909]/35 hover:text-[#090909] dark:hover:border-cyan-500/50 dark:hover:text-cyan-300'
+                  }`}
+                >
+                  {theme === 'light' || theme === 'sand' || theme === 'arctic' ? (
+                    <Sun className="w-4 h-4 icon-fx icon-fx-spin" />
+                  ) : theme === 'dark' ? (
+                    <Moon className="w-4 h-4 icon-fx icon-fx-wiggle" />
+                  ) : (
+                    <Palette className="w-4 h-4 icon-fx icon-fx-spin" />
+                  )}
+                  <span className="hidden xl:inline text-xs font-medium whitespace-nowrap">
+                    {currentMeta.shortLabel}
+                  </span>
+                </button>
+              );
+            })()}
 
             {themeOpen && (
               <div
                 role="menu"
                 aria-label="Color theme options"
-                className="anim-scale-in absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#0b1124] shadow-2xl p-2 z-50 space-y-1"
+                className="anim-scale-in absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] max-h-[75vh] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-[#0b1124] shadow-2xl p-1.5 z-50 space-y-0.5"
               >
-                <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">
-                  Color Theme
+                <div className="px-2.5 py-1.5 flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                  <span>Color Theme</span>
+                  <span className="font-mono tabular-nums">{THEME_OPTIONS.length}</span>
                 </div>
                 {THEME_OPTIONS.map((option) => {
                   const active = theme === option.id;
@@ -321,32 +316,18 @@ export const TopNav: React.FC<TopNavProps> = ({
                         onSelectTheme(option.id);
                         setThemeOpen(false);
                       }}
-                      className={`w-full rounded-lg p-2.5 text-left transition-colors border ${
+                      className={`w-full rounded-lg px-3 py-2 text-left transition-colors border flex items-center justify-between gap-2 ${
                         active
-                          ? 'border-cyan-500/50 bg-cyan-500/10'
-                          : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                          ? 'border-cyan-500/50 bg-cyan-500/10 text-slate-900 dark:text-white'
+                          : 'border-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                          {option.label}
-                        </span>
-                        {active && (
-                          <Check className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-300 shrink-0" />
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                        {option.description}
-                      </p>
-                      <div className="mt-2 grid grid-cols-6 gap-1" aria-hidden="true">
-                        {option.swatches.map((hex) => (
-                          <span
-                            key={hex}
-                            className="h-3.5 rounded-[4px] border border-black/10 dark:border-white/15"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
+                      <span className="text-xs font-medium truncate">
+                        {option.label}
+                      </span>
+                      {active && (
+                        <Check className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-300 shrink-0" />
+                      )}
                     </button>
                   );
                 })}
@@ -368,17 +349,17 @@ export const TopNav: React.FC<TopNavProps> = ({
               type="button"
               onClick={() => setProfileOpen((v) => !v)}
               aria-label="Open learning profile"
-              className="inline-flex items-center gap-2 p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-purple-500/50 transition-colors"
+              className="group inline-flex items-center gap-2 p-2 sm:px-2.5 sm:py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-purple-500/50 transition-colors"
             >
               {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={user.displayName ?? 'User avatar'}
                   referrerPolicy="no-referrer"
-                  className="w-4 h-4 sm:w-5 sm:h-5 rounded-md object-cover shrink-0"
+                  className="w-4 h-4 sm:w-5 sm:h-5 rounded-md object-cover shrink-0 icon-fx group-hover:scale-110"
                 />
               ) : (
-                <User className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+                <User className="w-4 h-4 text-purple-500 dark:text-purple-400 icon-fx icon-fx-pop" />
               )}
               <span className="hidden md:inline text-xs font-medium whitespace-nowrap max-w-[110px] truncate">
                 {firstName}

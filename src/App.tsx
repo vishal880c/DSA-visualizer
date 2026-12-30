@@ -6,7 +6,8 @@ import type {
   ModuleId,
   SearchableEntry,
 } from './types/dsa';
-import { getNextTheme, isAppTheme, THEME_STORAGE_KEY } from './lib/theme';
+import { applyThemeToDocument, DEFAULT_THEME, getNextTheme, isAppTheme, THEME_STORAGE_KEY } from './lib/theme';
+import { ThemeBackdrop } from './components/layout/ThemeBackdrop';
 import type { NotesProgress } from './types/notes';
 import type { McqUserProgress } from './types/mcq';
 import type { CodingProblemsProgress } from './types/problems';
@@ -169,24 +170,16 @@ export default function App() {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (isAppTheme(saved)) return saved;
-      return 'light';
+      return DEFAULT_THEME;
     } catch {
-      return 'light';
+      return DEFAULT_THEME;
     }
   });
   const { user, authReady } = useAuth();
 
   // Sync theme classes on <html>
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'aurora') {
-      root.classList.add('dark', 'aurora');
-    } else if (theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('aurora');
-    } else {
-      root.classList.remove('dark', 'aurora');
-    }
+    applyThemeToDocument(theme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -286,6 +279,25 @@ function AuthenticatedWorkspace({
   const [pendingSubOp, setPendingSubOp] = useState<string | undefined>(undefined);
   const [terminalChallenge, setTerminalChallenge] = useState<TerminalChallengePrompt | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('dsa_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('dsa_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const syncedUidRef = useRef<string | null>(null);
@@ -950,34 +962,41 @@ function AuthenticatedWorkspace({
   }, []);
 
   return (
-    <div className="h-dvh w-full max-w-[100vw] flex flex-col overflow-hidden bg-[#F7F8FA] dark:bg-[#050816] text-[#090909] dark:text-slate-100">
+    <div className="relative h-dvh w-full max-w-[100vw] flex overflow-hidden bg-[#F7F8FA] dark:bg-[#050816] text-[#090909] dark:text-slate-100">
+      <ThemeBackdrop theme={theme} />
+
       <AuthSuccessToast notice={loginNotice} onDismiss={dismissLoginNotice} />
 
-      <TopNav
-        theme={theme}
-        onSelectTheme={onSelectTheme}
-        onToggleTheme={onToggleTheme}
-        onOpenMobileMenu={() => setMobileMenuOpen(true)}
-        onSelectSearchResult={handleSearchResult}
-        onNavigateModule={(id) => handleSelectModule(id)}
-        onOpenAiTutor={handleOpenAiTutor}
-        stats={stats}
-        notesCompleted={notesProgress.completedIds.length}
-        problemsSolved={problemsProgress.solvedProblemIds.length}
-        onResetStats={() => setStats(DEFAULT_STATS)}
-        cloudSyncing={cloudSyncing}
-      />
-
-      <div className="flex-1 min-h-0 flex overflow-hidden">
+      <div className="relative z-10 flex-1 min-w-0 min-h-0 flex overflow-hidden">
         <Sidebar
           activeModule={activeModule}
           onSelectModule={(id) => handleSelectModule(id)}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={handleToggleSidebar}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        {/* Main Workspace */}
-        <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Right workspace column: contextual TopNav + Main viewport */}
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+          <TopNav
+            activeModule={activeModule}
+            theme={theme}
+            onSelectTheme={onSelectTheme}
+            onToggleTheme={onToggleTheme}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+            onSelectSearchResult={handleSearchResult}
+            onNavigateModule={(id) => handleSelectModule(id)}
+            onOpenAiTutor={handleOpenAiTutor}
+            stats={stats}
+            notesCompleted={notesProgress.completedIds.length}
+            problemsSolved={problemsProgress.solvedProblemIds.length}
+            onResetStats={() => setStats(DEFAULT_STATS)}
+            cloudSyncing={cloudSyncing}
+          />
+
+          {/* Main Workspace */}
+          <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           <div key={activeModule} className="h-full min-h-0 flex flex-col anim-page-enter">
             {activeModule === 'dashboard' && (
               <DashboardView
@@ -1161,7 +1180,8 @@ function AuthenticatedWorkspace({
 
             {activeModule === 'admin' && <AdminView />}
           </div>
-        </main>
+          </main>
+        </div>
       </div>
 
       {activeModule !== 'chatbot' && (

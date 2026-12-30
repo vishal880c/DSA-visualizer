@@ -122,13 +122,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="p-4 sm:p-5 space-y-3.5">
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Color Theme
+                Color Theme ({THEME_OPTIONS.length})
               </h2>
               <p className="text-xs text-[#71717A] dark:text-slate-400">
-                Choose between Pure Studio, Soft Aurora, and Pure Black workspace palettes
+                Choose a theme name below to switch the look across the entire workspace.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
               {THEME_OPTIONS.map((option) => {
                 const active = theme === option.id;
                 return (
@@ -137,43 +137,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onSelectTheme(option.id)}
-                    className={`interactive-press rounded-xl p-3.5 text-left border transition-colors ${
+                    className={`interactive-press rounded-lg px-3.5 py-2.5 text-left border transition-colors flex items-center justify-between gap-2 min-h-[42px] ${
                       active
-                        ? 'border-[#090909] bg-[#F7F8FA] ring-1 ring-[#090909]/10 dark:border-cyan-500/70 dark:bg-cyan-500/10 dark:ring-cyan-500/30'
-                        : 'border-[#E5E7EB] dark:border-slate-700/80 bg-white dark:bg-slate-900/70 hover:border-[#090909]/35 dark:hover:border-cyan-500/40'
+                        ? 'border-[#090909] bg-[#F7F8FA] ring-1 ring-[#090909]/10 dark:border-cyan-500/70 dark:bg-cyan-500/10 dark:ring-cyan-500/30 text-[#090909] dark:text-white'
+                        : 'border-[#E5E7EB] dark:border-slate-700/80 bg-white dark:bg-slate-900/70 hover:border-[#090909]/35 dark:hover:border-cyan-500/40 text-[#52525B] dark:text-slate-300'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#090909] dark:text-white">
-                        {option.label}
-                      </span>
-                      {active ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] dark:text-cyan-300">
-                          <Check className="w-3.5 h-3.5" />
-                          Active
-                        </span>
-                      ) : null}
-                    </div>
-                    {option.id === 'aurora' ? (
-                      <div className="mt-2.5 aurora-swatch-strip" aria-hidden="true">
-                        {option.swatches.map((hex) => (
-                          <span key={hex} style={{ backgroundColor: hex }} />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="mt-2.5 grid grid-cols-6 gap-1" aria-hidden="true">
-                        {option.swatches.map((hex) => (
-                          <span
-                            key={hex}
-                            className="h-7 rounded-[6px] border border-black/10 dark:border-white/15"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
+                    <span className="text-xs font-medium truncate">
+                      {option.label}
+                    </span>
+                    {active && (
+                      <Check className="w-3.5 h-3.5 text-[#2563EB] dark:text-cyan-300 shrink-0" />
                     )}
-                    <p className="mt-2 text-[11px] text-[#71717A] dark:text-slate-400 leading-snug">
-                      {option.description}
-                    </p>
                   </button>
                 );
               })}
