@@ -58,7 +58,7 @@
    Light Grey (#E5E7EB), Electric Blue (#2563EB),
    Silver Grey (#A1A1AA), Charcoal (#18181B)
    ============================================================ */
-html:not(.dark):not(.aurora):not(.sand):not(.arctic) {
+html:not(.dark):not(.aurora):not(.sand):not(.arctic):not(.fresh-cream):not(.mint-studio):not(.paper-editorial):not(.sky-cloud):not(.rose-quartz) {
   color-scheme: light;
 
   --color-slate-50: #f7f8fa;
@@ -89,7 +89,7 @@ html:not(.dark):not(.aurora):not(.sand):not(.arctic) {
   --color-sky-600: #1d4ed8;
 }
 
-html:not(.dark):not(.aurora):not(.sand):not(.arctic) body {
+html:not(.dark):not(.aurora):not(.sand):not(.arctic):not(.fresh-cream):not(.mint-studio):not(.paper-editorial):not(.sky-cloud):not(.rose-quartz) body {
   background-color: #f7f8fa;
   color: #090909;
 }
@@ -130,7 +130,7 @@ html.aurora .studio-hero-image-frame {
    Charcoal (#18181B), Graphite (#27272A),
    Electric Blue (#2563EB), Silver Grey (#A1A1AA)
    ============================================================ */
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) {
   color-scheme: dark;
 
   /* True neutral zinc/black scale — zero navy blue cast */
@@ -155,45 +155,45 @@ html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spi
   --color-cyan-700: #1d4ed8;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) body {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) body {
   background-color: #050505;
   color: #f4f4f5;
 }
 
 /* Replace all arbitrary dark navy hex utilities with pure black / charcoal */
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#050816]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#050816]"] {
   background-color: #050505;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#070b1a]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#070b1a]"] {
   background-color: #090909;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#060b1b]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#060a18]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#070d1f]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#070d20]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#060b1b]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#060a18]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#070d1f]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#070d20]"] {
   background-color: #0c0c0e;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#080e22]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#081523]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#080e22]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#081523]"] {
   background-color: #111113;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#090f24]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#090f22]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#091226]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#090f24]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#090f22]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#091226]"] {
   background-color: #121215;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:bg-[#0b1124]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:bg-[#0b1124]"] {
   background-color: #18181b;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:from-[#0a1026]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:from-[#091229]"],
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) [class*="dark:from-[#0b1124]"] {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:from-[#0a1026]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:from-[#091229]"],
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) [class*="dark:from-[#0b1124]"] {
   background-image: linear-gradient(
     135deg,
     #141416 0%,
@@ -202,16 +202,16 @@ html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spi
   );
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) ::selection {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) ::selection {
   background: rgba(37, 99, 235, 0.38);
   color: #fafafa;
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) ::-webkit-scrollbar-thumb {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) ::-webkit-scrollbar-thumb {
   background: rgba(161, 161, 170, 0.28);
 }
 
-html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber) ::-webkit-scrollbar-thumb:hover {
+html.dark:not(.aurora):not(.forest):not(.sunset):not(.rose):not(.ocean):not(.spider):not(.iron):not(.cyber):not(.midnight-neon):not(.crimson-glass):not(.obsidian-emerald):not(.aurora-violet):not(.sunset-ember):not(.ocean-abyss):not(.graphite-pro) ::-webkit-scrollbar-thumb:hover {
   background: rgba(96, 165, 250, 0.55);
 }
 
@@ -1321,6 +1321,369 @@ html.cyber [class*="dark:border-slate-800"] { border-color: rgba(232, 121, 249, 
 html.cyber ::selection { background: rgba(232, 121, 249, 0.34); color: #fdf4ff; }
 html.cyber ::-webkit-scrollbar-thumb { background: rgba(232, 121, 249, 0.34); }
 html.cyber ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.58); }
+
+/* ============================================================
+   12 Curated Light & Dark Themes (Frosted Glass Architecture)
+   ============================================================ */
+
+/* Shared frosted-glass hooks for the 5 new light themes */
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) {
+  color-scheme: light;
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) body {
+  background-color: var(--t-bg);
+  color: var(--t-ink);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="bg-[#F7F8FA]"] {
+  background-color: transparent;
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) header,
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) aside {
+  background-color: var(--t-chrome);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) main [class*="bg-white"]:not([class*="bg-white/"]) {
+  background-color: var(--t-card);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="border-[#E5E7EB]"] {
+  border-color: var(--t-border);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="bg-[#090909]"] {
+  background-color: var(--t-ink);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="text-[#2563EB]"] {
+  color: var(--t-accent);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="bg-[#2563EB]"] {
+  background-color: var(--t-accent);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) [class*="bg-[#EFF6FF]"] {
+  background-color: var(--t-accent-soft);
+}
+:is(html.fresh-cream, html.mint-studio, html.paper-editorial, html.sky-cloud, html.rose-quartz) .studio-accent-gradient {
+  background: var(--t-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 1. Fresh Cream */
+html.fresh-cream {
+  --t-bg: #faf9f5;
+  --t-ink: #1c1917;
+  --t-chrome: rgba(252, 251, 247, 0.74);
+  --t-card: rgba(255, 254, 250, 0.8);
+  --t-border: rgba(214, 205, 188, 0.7);
+  --t-accent: #059669;
+  --t-accent-soft: #ecfdf5;
+  --t-gradient: linear-gradient(90deg, #059669 0%, #10b981 48%, #d97706 100%);
+  --color-cyan-400: #10b981;
+  --color-cyan-500: #059669;
+  --color-cyan-600: #059669;
+  --color-cyan-700: #047857;
+  --color-blue-500: #10b981;
+  --color-blue-600: #059669;
+  --color-blue-700: #047857;
+}
+html.fresh-cream ::selection { background: rgba(5, 150, 105, 0.22); color: #064e3b; }
+
+/* 2. Mint Studio */
+html.mint-studio {
+  --t-bg: #f2fbf8;
+  --t-ink: #0f2d2a;
+  --t-chrome: rgba(244, 253, 250, 0.74);
+  --t-card: rgba(250, 255, 253, 0.8);
+  --t-border: rgba(186, 228, 214, 0.72);
+  --t-accent: #0d9488;
+  --t-accent-soft: #f0fdfa;
+  --t-gradient: linear-gradient(90deg, #0d9488 0%, #14b8a6 52%, #0284c7 100%);
+  --color-cyan-400: #14b8a6;
+  --color-cyan-500: #0d9488;
+  --color-cyan-600: #0d9488;
+  --color-cyan-700: #0f766e;
+  --color-blue-500: #0ea5e9;
+  --color-blue-600: #0d9488;
+  --color-blue-700: #0f766e;
+}
+html.mint-studio ::selection { background: rgba(13, 148, 136, 0.22); color: #0f2d2a; }
+
+/* 3. Paper Editorial */
+html.paper-editorial {
+  --t-bg: #fbf7f0;
+  --t-ink: #292018;
+  --t-chrome: rgba(253, 249, 242, 0.75);
+  --t-card: rgba(255, 252, 246, 0.82);
+  --t-border: rgba(214, 196, 170, 0.72);
+  --t-accent: #c2410c;
+  --t-accent-soft: #fff7ed;
+  --t-gradient: linear-gradient(90deg, #b91c1c 0%, #c2410c 50%, #d97706 100%);
+  --color-cyan-400: #ea580c;
+  --color-cyan-500: #c2410c;
+  --color-cyan-600: #c2410c;
+  --color-cyan-700: #9a3412;
+  --color-blue-500: #d97706;
+  --color-blue-600: #c2410c;
+  --color-blue-700: #9a3412;
+}
+html.paper-editorial ::selection { background: rgba(194, 65, 12, 0.22); color: #292018; }
+
+/* 4. Sky Cloud */
+html.sky-cloud {
+  --t-bg: #f2f7fe;
+  --t-ink: #0f1f3d;
+  --t-chrome: rgba(244, 249, 255, 0.75);
+  --t-card: rgba(250, 252, 255, 0.82);
+  --t-border: rgba(191, 214, 246, 0.74);
+  --t-accent: #2563eb;
+  --t-accent-soft: #eff6ff;
+  --t-gradient: linear-gradient(90deg, #2563eb 0%, #4f46e5 52%, #0284c7 100%);
+  --color-cyan-400: #3b82f6;
+  --color-cyan-500: #2563eb;
+  --color-cyan-600: #2563eb;
+  --color-cyan-700: #1d4ed8;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+}
+html.sky-cloud ::selection { background: rgba(37, 99, 235, 0.22); color: #0f1f3d; }
+
+/* 5. Rose Quartz */
+html.rose-quartz {
+  --t-bg: #fdf4f7;
+  --t-ink: #331626;
+  --t-chrome: rgba(254, 246, 249, 0.75);
+  --t-card: rgba(255, 250, 252, 0.82);
+  --t-border: rgba(235, 198, 214, 0.74);
+  --t-accent: #e11d48;
+  --t-accent-soft: #fff1f2;
+  --t-gradient: linear-gradient(90deg, #e11d48 0%, #db2777 48%, #9333ea 100%);
+  --color-cyan-400: #f43f5e;
+  --color-cyan-500: #e11d48;
+  --color-cyan-600: #e11d48;
+  --color-cyan-700: #be123c;
+  --color-blue-500: #a855f7;
+  --color-blue-600: #9333ea;
+  --color-blue-700: #7e22ce;
+}
+html.rose-quartz ::selection { background: rgba(225, 29, 72, 0.2); color: #331626; }
+
+/* Shared frosted-glass hooks for the 7 new dark themes */
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) {
+  color-scheme: dark;
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) body {
+  background-color: var(--t-bg);
+  color: var(--t-text);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) .studio-accent-gradient {
+  background: var(--t-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) [class*="dark:bg-[#050816]"] {
+  background-color: transparent;
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) [class*="dark:bg-[#070b1a]"] {
+  background-color: var(--t-chrome);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) :is([class*="dark:bg-[#060b1b]"], [class*="dark:bg-[#060a18]"], [class*="dark:bg-[#070d1f]"], [class*="dark:bg-[#070d20]"]) {
+  background-color: var(--t-surface-low);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) :is([class*="dark:bg-[#080e22]"], [class*="dark:bg-[#081523]"]) {
+  background-color: var(--t-surface-mid);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) :is([class*="dark:bg-[#090f24]"], [class*="dark:bg-[#090f22]"], [class*="dark:bg-[#091226]"]) {
+  background-color: var(--t-card);
+  background-image: var(--t-card-grad);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) [class*="dark:bg-[#0b1124]"] {
+  background-color: var(--t-popover);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) :is([class*="dark:border-zinc-800"], [class*="dark:border-slate-800"]) {
+  border-color: var(--t-border);
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) ::selection {
+  background: var(--t-sel);
+  color: #ffffff;
+}
+:is(html.midnight-neon, html.crimson-glass, html.obsidian-emerald, html.aurora-violet, html.sunset-ember, html.ocean-abyss, html.graphite-pro) ::-webkit-scrollbar-thumb {
+  background: var(--t-scroll);
+}
+
+/* 6. Midnight Neon */
+html.midnight-neon {
+  --t-bg: #060b18;
+  --t-text: #eef6ff;
+  --t-chrome: rgba(6, 13, 28, 0.74);
+  --t-surface-low: rgba(8, 18, 38, 0.68);
+  --t-surface-mid: rgba(12, 26, 52, 0.64);
+  --t-card: rgba(10, 22, 46, 0.62);
+  --t-card-grad: linear-gradient(135deg, rgba(14, 52, 86, 0.34) 0%, rgba(10, 22, 46, 0.6) 58%, rgba(16, 30, 68, 0.62) 100%);
+  --t-popover: rgba(10, 20, 42, 0.94);
+  --t-border: rgba(56, 189, 248, 0.22);
+  --t-sel: rgba(34, 211, 238, 0.34);
+  --t-scroll: rgba(34, 211, 238, 0.36);
+  --t-gradient: linear-gradient(90deg, #22d3ee 0%, #38bdf8 50%, #3b82f6 100%);
+  --color-cyan-300: #67e8f9;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-500: #06b6d4;
+  --color-cyan-600: #0891b2;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+}
+
+/* 7. Crimson Glass */
+html.crimson-glass {
+  --t-bg: #0a0812;
+  --t-text: #fdf2f8;
+  --t-chrome: rgba(16, 10, 22, 0.74);
+  --t-surface-low: rgba(20, 12, 28, 0.68);
+  --t-surface-mid: rgba(30, 16, 36, 0.62);
+  --t-card: rgba(24, 14, 32, 0.58);
+  --t-card-grad: linear-gradient(135deg, rgba(112, 22, 54, 0.42) 0%, rgba(24, 14, 34, 0.58) 54%, rgba(44, 32, 92, 0.44) 100%);
+  --t-popover: rgba(18, 12, 28, 0.94);
+  --t-border: rgba(244, 63, 94, 0.28);
+  --t-sel: rgba(244, 63, 94, 0.38);
+  --t-scroll: rgba(244, 63, 94, 0.4);
+  --t-gradient: linear-gradient(90deg, #fb7185 0%, #f43f5e 48%, #818cf8 100%);
+  --color-cyan-300: #fda4af;
+  --color-cyan-400: #fb7185;
+  --color-cyan-500: #f43f5e;
+  --color-cyan-600: #e11d48;
+  --color-blue-400: #818cf8;
+  --color-blue-500: #6366f1;
+  --color-blue-600: #4f46e5;
+}
+
+/* 8. Obsidian Emerald */
+html.obsidian-emerald {
+  --t-bg: #070c0a;
+  --t-text: #ecfdf5;
+  --t-chrome: rgba(8, 16, 13, 0.76);
+  --t-surface-low: rgba(10, 20, 16, 0.7);
+  --t-surface-mid: rgba(14, 28, 22, 0.64);
+  --t-card: rgba(12, 24, 19, 0.64);
+  --t-card-grad: linear-gradient(135deg, rgba(16, 92, 64, 0.3) 0%, rgba(12, 24, 19, 0.62) 58%, rgba(8, 20, 16, 0.7) 100%);
+  --t-popover: rgba(11, 22, 18, 0.94);
+  --t-border: rgba(16, 185, 129, 0.22);
+  --t-sel: rgba(16, 185, 129, 0.34);
+  --t-scroll: rgba(52, 211, 153, 0.34);
+  --t-gradient: linear-gradient(90deg, #10b981 0%, #34d399 52%, #6ee7b7 100%);
+  --color-cyan-300: #6ee7b7;
+  --color-cyan-400: #34d399;
+  --color-cyan-500: #10b981;
+  --color-cyan-600: #059669;
+  --color-blue-400: #2dd4bf;
+  --color-blue-500: #14b8a6;
+  --color-blue-600: #0d9488;
+}
+
+/* 9. Aurora Violet */
+html.aurora-violet {
+  --t-bg: #0c0714;
+  --t-text: #f5f3ff;
+  --t-chrome: rgba(16, 9, 28, 0.74);
+  --t-surface-low: rgba(20, 11, 34, 0.68);
+  --t-surface-mid: rgba(28, 16, 48, 0.64);
+  --t-card: rgba(22, 12, 38, 0.6);
+  --t-card-grad: linear-gradient(135deg, rgba(102, 42, 168, 0.34) 0%, rgba(22, 12, 38, 0.6) 56%, rgba(132, 34, 126, 0.34) 100%);
+  --t-popover: rgba(20, 11, 36, 0.94);
+  --t-border: rgba(192, 132, 252, 0.24);
+  --t-sel: rgba(168, 85, 247, 0.36);
+  --t-scroll: rgba(192, 132, 252, 0.36);
+  --t-gradient: linear-gradient(90deg, #a855f7 0%, #c084fc 48%, #e879f9 100%);
+  --color-cyan-300: #d8b4fe;
+  --color-cyan-400: #c084fc;
+  --color-cyan-500: #a855f7;
+  --color-cyan-600: #9333ea;
+  --color-blue-400: #e879f9;
+  --color-blue-500: #d946ef;
+  --color-blue-600: #c026d3;
+}
+
+/* 10. Sunset Ember */
+html.sunset-ember {
+  --t-bg: #120d0b;
+  --t-text: #fff7ed;
+  --t-chrome: rgba(24, 15, 12, 0.74);
+  --t-surface-low: rgba(28, 18, 14, 0.68);
+  --t-surface-mid: rgba(38, 24, 18, 0.64);
+  --t-card: rgba(32, 20, 16, 0.62);
+  --t-card-grad: linear-gradient(135deg, rgba(146, 56, 20, 0.32) 0%, rgba(32, 20, 16, 0.6) 56%, rgba(124, 34, 46, 0.32) 100%);
+  --t-popover: rgba(28, 18, 14, 0.94);
+  --t-border: rgba(251, 146, 60, 0.24);
+  --t-sel: rgba(249, 115, 22, 0.34);
+  --t-scroll: rgba(251, 146, 60, 0.36);
+  --t-gradient: linear-gradient(90deg, #fbbf24 0%, #f97316 50%, #fb7185 100%);
+  --color-cyan-300: #fdba74;
+  --color-cyan-400: #fb923c;
+  --color-cyan-500: #f97316;
+  --color-cyan-600: #ea580c;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #f43f5e;
+  --color-blue-600: #e11d48;
+}
+
+/* 11. Ocean Abyss */
+html.ocean-abyss {
+  --t-bg: #040e13;
+  --t-text: #ecfeff;
+  --t-chrome: rgba(5, 19, 26, 0.74);
+  --t-surface-low: rgba(7, 24, 32, 0.68);
+  --t-surface-mid: rgba(10, 34, 46, 0.64);
+  --t-card: rgba(8, 28, 38, 0.62);
+  --t-card-grad: linear-gradient(135deg, rgba(6, 102, 122, 0.34) 0%, rgba(8, 28, 38, 0.6) 56%, rgba(12, 82, 88, 0.34) 100%);
+  --t-popover: rgba(8, 26, 36, 0.94);
+  --t-border: rgba(34, 211, 238, 0.22);
+  --t-sel: rgba(6, 182, 212, 0.34);
+  --t-scroll: rgba(45, 212, 191, 0.34);
+  --t-gradient: linear-gradient(90deg, #06b6d4 0%, #22d3ee 48%, #2dd4bf 100%);
+  --color-cyan-300: #67e8f9;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-500: #06b6d4;
+  --color-cyan-600: #0891b2;
+  --color-blue-400: #2dd4bf;
+  --color-blue-500: #14b8a6;
+  --color-blue-600: #0d9488;
+}
+
+/* 12. Graphite Pro */
+html.graphite-pro {
+  --t-bg: #0b0c0f;
+  --t-text: #f3f4f6;
+  --t-chrome: rgba(14, 15, 20, 0.78);
+  --t-surface-low: rgba(18, 20, 26, 0.72);
+  --t-surface-mid: rgba(24, 27, 36, 0.68);
+  --t-card: rgba(20, 22, 30, 0.68);
+  --t-card-grad: linear-gradient(135deg, rgba(44, 52, 86, 0.28) 0%, rgba(20, 22, 30, 0.66) 58%, rgba(18, 20, 26, 0.74) 100%);
+  --t-popover: rgba(19, 21, 28, 0.96);
+  --t-border: rgba(129, 140, 248, 0.2);
+  --t-sel: rgba(99, 102, 241, 0.34);
+  --t-scroll: rgba(129, 140, 248, 0.32);
+  --t-gradient: linear-gradient(90deg, #818cf8 0%, #6366f1 50%, #60a5fa 100%);
+  --color-cyan-300: #a5b4fc;
+  --color-cyan-400: #818cf8;
+  --color-cyan-500: #6366f1;
+  --color-cyan-600: #4f46e5;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+}
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;

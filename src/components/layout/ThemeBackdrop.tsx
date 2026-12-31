@@ -69,6 +69,66 @@ const THEME_BACKDROPS: Partial<Record<AppTheme, BackdropConfig>> = {
     imgClassName: 'opacity-42 brightness-[1.35] contrast-[0.74] saturate-[0.78]',
     scrimClassName: 'bg-gradient-to-br from-[#f3f9f9]/82 via-[#eaf6f6]/72 to-[#d8ecec]/78',
   },
+  'fresh-cream': {
+    src: sunsetBackdropImg,
+    imgClassName: 'opacity-36 brightness-[1.42] contrast-[0.72] saturate-[0.55]',
+    scrimClassName: 'bg-gradient-to-br from-[#faf9f5]/84 via-[#f6f3ea]/74 to-[#eef5ef]/78',
+  },
+  'mint-studio': {
+    src: oceanBackdropImg,
+    imgClassName: 'opacity-38 brightness-[1.38] contrast-[0.72] saturate-[0.72]',
+    scrimClassName: 'bg-gradient-to-br from-[#f2fbf8]/84 via-[#e7f7f2]/72 to-[#d7f1ea]/78',
+  },
+  'paper-editorial': {
+    src: sunsetBackdropImg,
+    imgClassName: 'opacity-42 brightness-[1.34] contrast-[0.76] saturate-[0.62]',
+    scrimClassName: 'bg-gradient-to-br from-[#fbf7f0]/82 via-[#f5ecdf]/72 to-[#efe0cb]/76',
+  },
+  'sky-cloud': {
+    src: auroraBackdropImg,
+    imgClassName: 'opacity-34 brightness-[1.46] contrast-[0.68] saturate-[0.72]',
+    scrimClassName: 'bg-gradient-to-br from-[#f2f7fe]/84 via-[#e8f1fd]/74 to-[#dde9fb]/78',
+  },
+  'rose-quartz': {
+    src: sunsetBackdropImg,
+    imgClassName: 'opacity-36 hue-rotate-[-45deg] brightness-[1.38] contrast-[0.72] saturate-[0.65]',
+    scrimClassName: 'bg-gradient-to-br from-[#fdf4f7]/84 via-[#f8eaf0]/74 to-[#f2e2ec]/78',
+  },
+  'midnight-neon': {
+    src: cyberBackdropImg,
+    imgClassName: 'opacity-65 hue-rotate-[-18deg] saturate-115',
+    scrimClassName: 'bg-gradient-to-br from-[#050b18]/78 via-[#09162e]/66 to-[#071e36]/66',
+  },
+  'crimson-glass': {
+    src: auroraBackdropImg,
+    imgClassName: 'opacity-62 hue-rotate-[70deg] saturate-125 brightness-[0.88]',
+    scrimClassName: 'bg-gradient-to-br from-[#120814]/76 via-[#231024]/64 to-[#161233]/68',
+  },
+  'obsidian-emerald': {
+    src: forestBackdropImg,
+    imgClassName: 'opacity-62 saturate-125',
+    scrimClassName: 'bg-gradient-to-br from-[#050b09]/80 via-[#081511]/66 to-[#0a2119]/70',
+  },
+  'aurora-violet': {
+    src: auroraBackdropImg,
+    imgClassName: 'opacity-68 hue-rotate-[32deg] saturate-135',
+    scrimClassName: 'bg-gradient-to-br from-[#0c0716]/76 via-[#1a0d2e]/64 to-[#260d2d]/68',
+  },
+  'sunset-ember': {
+    src: sunsetBackdropImg,
+    imgClassName: 'opacity-66 saturate-120 brightness-[0.9]',
+    scrimClassName: 'bg-gradient-to-br from-[#140c09]/78 via-[#24130d]/62 to-[#2e1416]/66',
+  },
+  'ocean-abyss': {
+    src: oceanBackdropImg,
+    imgClassName: 'opacity-68 saturate-115 brightness-[0.92]',
+    scrimClassName: 'bg-gradient-to-br from-[#030c12]/78 via-[#061a22]/64 to-[#062430]/66',
+  },
+  'graphite-pro': {
+    src: ironBackdropImg,
+    imgClassName: 'opacity-38 grayscale-[0.8] brightness-[0.75]',
+    scrimClassName: 'bg-gradient-to-br from-[#0a0b0f]/86 via-[#11131b]/76 to-[#131726]/80',
+  },
 };
 
 interface ThemeBackdropProps {
